@@ -1,63 +1,339 @@
 <%- include('../partials/header') %>
-<div class="space-y-6">
+
+<style>
+  :root{
+    --void:#04070d;
+    --void-2:#070c17;
+    --panel:rgba(11,18,32,0.68);
+    --panel-solid:#0b1220;
+    --grid-line:rgba(56,189,248,0.09);
+    --cyan:#22d3ee;
+    --cyan-bright:#8ff6ff;
+    --cyan-dim:rgba(34,211,238,0.35);
+    --amber:#fbbf24;
+    --emerald:#34d399;
+    --rose:#fb7185;
+    --text-hi:#e7f6ff;
+    --text-mid:#9db2c9;
+    --text-lo:#5c7189;
+    --font-display:'Orbitron', 'Rajdhani', sans-serif;
+    --font-head:'Rajdhani', sans-serif;
+    --font-mono:'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  .srs-scope{
+    font-family: var(--font-head);
+    color: var(--text-hi);
+    position: relative;
+  }
+  .srs-scope *{ box-sizing:border-box; }
+
+  /* ---------- ambient backdrop ---------- */
+  .srs-bg{
+    position: relative;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(34,211,238,0.10), transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(52,211,153,0.08), transparent 40%),
+      var(--void);
+    border-radius: 28px;
+    padding: 1.75rem;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .srs-bg::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 42px 42px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 75%);
+            mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 75%);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .srs-bg::after{
+    content:"";
+    position:absolute; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--cyan-bright), transparent);
+    filter: drop-shadow(0 0 6px var(--cyan));
+    animation: srs-scan 6s linear infinite;
+    opacity:0.6;
+    z-index: 0;
+    pointer-events: none;
+  }
+  @keyframes srs-scan{
+    0%{ top:-2%; }
+    100%{ top:102%; }
+  }
+  .srs-bg > *{ position:relative; z-index:1; }
+
+  /* ---------- panels ---------- */
+  .hud-panel{
+    background: var(--panel);
+    border: 1px solid rgba(34,211,238,0.18);
+    border-radius: 20px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    position: relative;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.02) inset, 0 18px 40px -24px rgba(0,0,0,0.8);
+    transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+  }
+  .hud-panel:hover{
+    border-color: rgba(34,211,238,0.4);
+    box-shadow: 0 0 0 1px rgba(34,211,238,0.08) inset, 0 0 32px -10px rgba(34,211,238,0.35);
+  }
+  .hud-corner{ position:relative; }
+  .hud-corner::before, .hud-corner::after{
+    content:""; position:absolute; width:14px; height:14px;
+    border-color: var(--cyan-bright); opacity:0.85; pointer-events:none;
+  }
+  .hud-corner::before{ top:-1px; left:-1px; border-top:2px solid; border-left:2px solid; border-top-left-radius:8px; }
+  .hud-corner::after{ bottom:-1px; right:-1px; border-bottom:2px solid; border-right:2px solid; border-bottom-right-radius:8px; }
+
+  .eyebrow{
+    font-family: var(--font-mono);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    color: var(--cyan-bright);
+  }
+  .glow-title{
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    background: linear-gradient(120deg, #fff 10%, var(--cyan-bright) 55%, var(--cyan) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 30px rgba(34,211,238,0.25);
+  }
+
+  .status-dot{
+    width:8px; height:8px; border-radius:999px;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.03);
+    animation: srs-pulse 1.8s ease-in-out infinite;
+  }
+  .status-dot.live{ background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+  @keyframes srs-pulse{
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.45; transform:scale(0.8); }
+  }
+
+  /* ---------- stat chips ---------- */
+  .stat-chip{
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(34,211,238,0.16);
+    border-radius: 16px;
+    padding: 0.9rem 1rem;
+    text-align:center;
+  }
+  .stat-chip .stat-label{
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+  }
+  .stat-chip .stat-value{
+    font-family: var(--font-mono);
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin-top: 0.35rem;
+    color: var(--cyan-bright);
+    text-shadow: 0 0 18px rgba(34,211,238,0.4);
+  }
+
+  /* ---------- risk badges ---------- */
+  .risk-badge{
+    display:inline-flex; align-items:center; gap:0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem; letter-spacing:0.08em; text-transform:uppercase;
+    padding: 0.35rem 0.8rem; border-radius: 999px;
+    border: 1px solid currentColor;
+  }
+  .risk-high{ color: var(--rose); background: rgba(251,113,133,0.08); }
+  .risk-medium{ color: var(--amber); background: rgba(251,191,36,0.08); }
+  .risk-low{ color: var(--emerald); background: rgba(52,211,153,0.08); }
+
+  /* ---------- typography helpers ---------- */
+  .mono{ font-family: var(--font-mono); }
+  .label-sm{
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+  }
+  .body-copy{ color: var(--text-mid); }
+  .value-copy{ color: var(--text-hi); }
+
+  /* ---------- form controls ---------- */
+  .hud-input, .hud-select, .hud-textarea, .hud-file{
+    width: 100%;
+    background: rgba(3,7,15,0.7);
+    border: 1px solid rgba(34,211,238,0.2);
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    color: var(--text-hi);
+    font-family: var(--font-head);
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .hud-input::placeholder, .hud-textarea::placeholder{ color: var(--text-lo); }
+  .hud-input:focus, .hud-select:focus, .hud-textarea:focus, .hud-file:focus{
+    border-color: var(--cyan-bright);
+    box-shadow: 0 0 0 3px rgba(34,211,238,0.14);
+  }
+  .hud-file{ color: var(--text-mid); cursor:pointer; }
+  .hud-file::file-selector-button{
+    background: rgba(34,211,238,0.12);
+    border: 1px solid rgba(34,211,238,0.35);
+    color: var(--cyan-bright);
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    margin-right: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+
+  /* ---------- buttons ---------- */
+  .btn-cyan, .btn-ghost, .btn-danger{
+    font-family: var(--font-head);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    border-radius: 999px;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+    cursor: pointer;
+  }
+  .btn-cyan{
+    background: linear-gradient(135deg, #0ea5c7, #06b6d4 55%, #0891b2);
+    color: #041018;
+    border: 1px solid rgba(34,211,238,0.6);
+    box-shadow: 0 8px 24px -10px rgba(34,211,238,0.55);
+  }
+  .btn-cyan:hover{ transform: translateY(-1px); box-shadow: 0 10px 30px -8px rgba(34,211,238,0.75); }
+  .btn-cyan:disabled{ opacity:0.6; cursor:not-allowed; transform:none; }
+
+  .btn-ghost{
+    background: rgba(255,255,255,0.03);
+    color: var(--text-hi);
+    border: 1px solid rgba(148,163,184,0.28);
+  }
+  .btn-ghost:hover{ border-color: var(--cyan-bright); color: var(--cyan-bright); }
+
+  .btn-danger{
+    background: rgba(251,113,133,0.12);
+    color: var(--rose);
+    border: 1px solid rgba(251,113,133,0.45);
+  }
+  .btn-danger:hover{ background: rgba(251,113,133,0.22); }
+
+  /* ---------- misc ---------- */
+  .divider-line{
+    height:1px;
+    background: linear-gradient(90deg, transparent, rgba(34,211,238,0.35), transparent);
+  }
+  .thumb-frame{
+    border: 1px solid rgba(34,211,238,0.22);
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+  }
+  .thumb-frame::after{
+    content:"";
+    position:absolute; inset:0;
+    box-shadow: inset 0 0 24px rgba(0,0,0,0.5);
+    pointer-events:none;
+  }
+  .scan-loader{
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(34,211,238,0.35) !important;
+    background: rgba(34,211,238,0.05) !important;
+  }
+  .scan-loader::before{
+    content:"";
+    position:absolute; top:0; bottom:0; width:40%;
+    background: linear-gradient(90deg, transparent, rgba(34,211,238,0.35), transparent);
+    animation: srs-loader-sweep 1.3s linear infinite;
+  }
+  @keyframes srs-loader-sweep{
+    0%{ left:-40%; }
+    100%{ left:100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .srs-bg::after, .status-dot, .scan-loader::before{ animation: none !important; }
+  }
+</style>
+
+<div class="srs-scope space-y-6">
+<div class="srs-bg">
   <section class="grid gap-6 lg:grid-cols-[2fr_1fr]">
-    <div class="bg-white/90 backdrop-blur rounded-3xl p-6 shadow-xl border border-blue-100">
-      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div class="hud-panel hud-corner rounded-3xl p-6">
+      <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div>
-          <p class="text-sm uppercase tracking-[0.2em] text-blue-600">SmartRoadSense Dashboard</p>
-          <h1 class="text-3xl md:text-4xl font-bold text-slate-900">Incident reports & AI detection</h1>
-          <p class="mt-2 text-slate-600 max-w-2xl">Browse location-aware reports, comment on hazards, and submit street images for automated waterlogging and pothole detection.</p>
+          <p class="eyebrow flex items-center gap-2"><span class="status-dot live"></span>SmartRoadSense // Command Deck</p>
+          <h1 class="glow-title text-3xl md:text-4xl font-extrabold mt-2">Incident Reports &amp; AI Detection</h1>
+          <p class="mt-2 body-copy max-w-2xl">Live feed of location-aware hazard reports. Comment on active incidents, or submit street imagery for automated waterlogging and pothole analysis.</p>
         </div>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div class="rounded-3xl bg-blue-50 p-4 text-center">
-            <div class="text-sm text-slate-500">User Reports</div>
-            <div class="mt-2 text-2xl font-semibold text-blue-800"><%= userReports.length %></div>
+          <div class="stat-chip">
+            <div class="stat-label">User Reports</div>
+            <div class="stat-value"><%= userReports.length %></div>
           </div>
-          <div class="rounded-3xl bg-emerald-50 p-4 text-center">
-            <div class="text-sm text-slate-500">Robot Alerts</div>
-            <div class="mt-2 text-2xl font-semibold text-emerald-800"><%= robotData.length %></div>
+          <div class="stat-chip">
+            <div class="stat-label">Robot Alerts</div>
+            <div class="stat-value"><%= robotData.length %></div>
           </div>
-          <div class="rounded-3xl bg-amber-50 p-4 text-center">
-            <div class="text-sm text-slate-500">Live Comments</div>
-            <div class="mt-2 text-2xl font-semibold text-amber-800"><%= Object.values(comments).reduce((sum, arr) => sum + arr.length, 0) %></div>
+          <div class="stat-chip">
+            <div class="stat-label">Live Comments</div>
+            <div class="stat-value"><%= Object.values(comments).reduce((sum, arr) => sum + arr.length, 0) %></div>
           </div>
         </div>
       </div>
 
-      <div class="mt-8 grid gap-4">
+      <div class="mt-8 grid gap-5">
         <% userReports.forEach(r => { %>
-          <section class="rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-sm">
+          <% const riskClass = r.risk === 'high' ? 'risk-high' : (r.risk === 'medium' ? 'risk-medium' : 'risk-low'); %>
+          <section class="hud-panel hud-corner rounded-3xl p-6">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div class="space-y-3">
                 <div class="flex flex-wrap items-center gap-3">
-                  <span class="rounded-full bg-blue-600 px-3 py-1 text-sm font-semibold text-white"><%= r.risk.charAt(0).toUpperCase() + r.risk.slice(1) %> Risk</span>
-                  <span class="text-slate-500 text-sm"><%= new Date(r.timestamp).toLocaleString() %></span>
+                  <span class="risk-badge <%= riskClass %>"><%= r.risk.charAt(0).toUpperCase() + r.risk.slice(1) %> Risk</span>
+                  <span class="label-sm"><%= new Date(r.timestamp).toLocaleString() %></span>
                 </div>
-                <h2 class="text-2xl font-semibold text-slate-900"><%= r.location || 'Unknown location' %></h2>
-                <p class="text-slate-700"><%= r.description || 'No additional details provided.' %></p>
+                <h2 class="text-2xl font-bold value-copy"><%= r.location || 'Unknown location' %></h2>
+                <p class="body-copy"><%= r.description || 'No additional details provided.' %></p>
                 <% if (r.image) { %>
-                  <img src="<%= r.image %>" class="mt-4 max-h-80 w-full rounded-3xl object-cover border border-slate-200" alt="Report image" />
+                  <div class="thumb-frame mt-4">
+                    <img src="<%= r.image %>" class="max-h-80 w-full object-cover" alt="Report image" />
+                  </div>
                 <% } %>
               </div>
-              <div class="min-w-[220px] rounded-3xl bg-white p-4 shadow-inner border border-slate-200">
-                <div class="text-slate-700 text-sm">Reported by</div>
-                <div class="mt-2 text-lg font-semibold text-slate-900"><%= r.name || 'Anonymous' %></div>
-                <div class="mt-4 text-sm text-slate-600">Location</div>
-                <div class="text-slate-800"><%= r.location  || r.address || 'Unknown location' %></div>
+              <div class="min-w-[220px] rounded-3xl p-4 border border-cyan-400/15 bg-black/30">
+                <div class="label-sm">Reported by</div>
+                <div class="mt-2 text-lg font-semibold value-copy"><%= r.name || 'Anonymous' %></div>
+                <div class="mt-4 label-sm">Location</div>
+                <div class="value-copy"><%= r.location  || r.address || 'Unknown location' %></div>
                 <% if (!r.address && r.lat != null && r.lng != null) { %>
-                  <div class="mt-3 text-sm text-slate-600">Coordinates</div>
-                  <div class="text-slate-800">Lat: <%= r.lat %>, Lng: <%= r.lng %></div>
+                  <div class="mt-3 label-sm">Coordinates</div>
+                  <div class="mono value-copy">Lat: <%= r.lat %>, Lng: <%= r.lng %></div>
                 <% } else if (r.lat != null && r.lng != null) { %>
-                  <a href="https://www.google.com/maps/search/?api=1&query=<%= r.lat %>,<%= r.lng %>" target="_blank" class="mt-3 inline-flex text-sm font-medium text-blue-700 hover:underline">View on map</a>
+                  <a href="https://www.google.com/maps/search/?api=1&query=<%= r.lat %>,<%= r.lng %>" target="_blank" class="mt-3 inline-flex text-sm font-medium text-cyan-300 hover:text-cyan-200 hover:underline">View on map ↗</a>
                 <% } %>
-                <div class="mt-4 text-sm text-slate-600">
-                  Status: <span class="font-semibold <%= r.verified ? 'text-emerald-700' : 'text-amber-700' %>"><%= r.verified ? 'Verified' : 'Unverified' %></span>
+                <div class="mt-4 label-sm">
+                  Status:
+                  <span class="mono font-semibold <%= r.verified ? 'text-emerald-400' : 'text-amber-400' %>"><%= r.verified ? 'Verified' : 'Unverified' %></span>
                 </div>
                 <div class="mt-4 flex flex-wrap gap-2">
-                  <a href="/reports/<%= r._id %>" class="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 transition hover:bg-slate-100">View details</a>
+                  <a href="/reports/<%= r._id %>" class="btn-ghost inline-flex items-center justify-center px-4 py-2 text-sm">View details</a>
                   <% if (currentUser && (currentUser.role === 'admin' || (r.user && r.user.toString() === currentUser.id))) { %>
                     <form action="/api/user/delete/<%= r._id %>" method="POST" class="inline-block">
-                      <button type="submit" class="inline-flex items-center justify-center rounded-full bg-red-600 px-4 py-2 text-sm text-white transition hover:bg-red-700">Delete report</button>
+                      <button type="submit" class="btn-danger inline-flex items-center justify-center px-4 py-2 text-sm">Delete report</button>
                     </form>
                   <% } %>
                 </div>
@@ -65,20 +341,20 @@
             </div>
 
             <div class="mt-6 space-y-4">
-              <div class="rounded-3xl bg-white p-4 border border-slate-200">
-                <h3 class="font-semibold text-slate-900">Community comments</h3>
+              <div class="rounded-3xl p-4 border border-cyan-400/15 bg-black/20">
+                <h3 class="label-sm text-cyan-300">Community comments</h3>
                 <% const reportComments = comments[`user_${r._id}`] || []; %>
                 <% if (reportComments.length === 0) { %>
-                  <p class="mt-3 text-slate-600">No comments yet. Share your insight.</p>
+                  <p class="mt-3 body-copy">No comments yet. Share your insight.</p>
                 <% } else { %>
                   <div class="mt-3 space-y-3">
                     <% reportComments.forEach(comment => { %>
-                      <div class="rounded-2xl bg-slate-50 p-3">
-                        <div class="flex items-center justify-between gap-3 text-sm text-slate-600">
-                          <span class="font-semibold text-slate-800"><%= comment.name || 'Guest' %></span>
-                          <span><%= new Date(comment.timestamp).toLocaleString() %></span>
+                      <div class="rounded-2xl bg-black/30 p-3 border border-white/5">
+                        <div class="flex items-center justify-between gap-3 text-sm">
+                          <span class="font-semibold value-copy"><%= comment.name || 'Guest' %></span>
+                          <span class="label-sm"><%= new Date(comment.timestamp).toLocaleString() %></span>
                         </div>
-                        <p class="mt-2 text-slate-700"><%= comment.text %></p>
+                        <p class="mt-2 body-copy"><%= comment.text %></p>
                       </div>
                     <% }) %>
                   </div>
@@ -88,8 +364,8 @@
               <form action="/api/comment/add" method="POST" class="space-y-3">
                 <input type="hidden" name="reportType" value="user" />
                 <input type="hidden" name="reportId" value="<%= r._id %>" />
-                <textarea name="text" rows="3" required class="w-full rounded-3xl border border-slate-300 bg-white p-4 text-slate-900" placeholder="Leave a comment about this report"></textarea>
-                <button type="submit" class="inline-flex items-center justify-center rounded-full bg-blue-700 px-5 py-3 text-white transition hover:bg-blue-800">Post Comment</button>
+                <textarea name="text" rows="3" required class="hud-textarea" placeholder="Leave a comment about this report"></textarea>
+                <button type="submit" class="btn-cyan inline-flex items-center justify-center px-5 py-3">Post Comment</button>
               </form>
             </div>
           </section>
@@ -98,119 +374,121 @@
     </div>
 
     <aside class="space-y-6">
-      <div class="rounded-3xl bg-gradient-to-br from-sky-600 via-blue-700 to-indigo-700 p-6 text-white shadow-xl border border-white/10">
+      <div class="hud-panel hud-corner rounded-3xl p-6 overflow-hidden relative">
         <div class="flex items-center justify-between gap-4">
           <div>
-            <p class="text-sm uppercase tracking-[0.24em] text-sky-100/80">AI Image Detection</p>
-            <h2 class="mt-3 text-2xl font-semibold">Upload a street image</h2>
+            <p class="eyebrow">AI Image Detection</p>
+            <h2 class="mt-3 text-2xl font-bold glow-title">Upload a Street Image</h2>
           </div>
-          <div class="rounded-3xl bg-white/10 px-4 py-3 text-sm font-semibold">Waterlogging + Pothole</div>
+          <div class="rounded-2xl border border-cyan-400/30 bg-cyan-400/10 px-4 py-3 text-xs mono text-cyan-200">Waterlogging<br/>+ Pothole</div>
         </div>
-        <p class="mt-4 text-sky-100/90">The system will detect hazards in the image and save the location data if a problem is found.</p>
+        <p class="mt-4 body-copy">The system will scan the image for hazards and log location data automatically if a problem is found.</p>
       </div>
 
-      <div class="rounded-3xl bg-white p-6 shadow-xl border border-slate-200">
-        <h3 class="text-xl font-semibold text-slate-900">Submit a User Report</h3>
-        <p class="mt-2 text-slate-600">This is a community report form. It will be saved as unverified until an admin approves it.</p>
+      <div class="hud-panel hud-corner rounded-3xl p-6">
+        <h3 class="text-xl font-bold value-copy">Submit a User Report</h3>
+        <p class="mt-2 body-copy text-sm">Community submission — saved as unverified until an admin approves it.</p>
         <form action="/api/user/upload" method="POST" enctype="multipart/form-data" class="mt-5 space-y-4">
           <div class="space-y-3">
-            <label class="block text-sm font-medium text-slate-700">Location</label>
+            <label class="label-sm">Location</label>
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <input name="location" type="text" placeholder="Where is the issue?" required class="flex-1 rounded-3xl border border-slate-300 bg-slate-50 p-3" />
-              <button id="user-use-location-btn" type="button" class="rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">Use my location</button>
+              <input name="location" type="text" placeholder="Where is the issue?" required class="hud-input flex-1" />
+              <button id="user-use-location-btn" type="button" class="btn-ghost px-5 py-3 text-sm whitespace-nowrap">Use my location</button>
             </div>
             <p id="user-location-status" class="hidden text-sm"></p>
           </div>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label class="block text-sm font-medium text-slate-700">Latitude</label>
-              <input id="user-lat-input" name="lat" type="text" placeholder="12.9716" class="mt-2 w-full rounded-3xl border border-slate-300 bg-slate-50 p-3" />
+              <label class="label-sm">Latitude</label>
+              <input id="user-lat-input" name="lat" type="text" placeholder="12.9716" class="hud-input mt-2 mono" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-700">Longitude</label>
-              <input id="user-lng-input" name="lng" type="text" placeholder="77.5946" class="mt-2 w-full rounded-3xl border border-slate-300 bg-slate-50 p-3" />
+              <label class="label-sm">Longitude</label>
+              <input id="user-lng-input" name="lng" type="text" placeholder="77.5946" class="hud-input mt-2 mono" />
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700">Upload Image</label>
-            <input type="file" name="image" accept="image/*" class="mt-2 w-full rounded-3xl border border-slate-300 bg-slate-50 p-3" />
+            <label class="label-sm">Upload Image</label>
+            <input type="file" name="image" accept="image/*" class="hud-file mt-2" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700">Description</label>
-            <textarea name="description" rows="3" placeholder="Describe the problem" class="mt-2 w-full rounded-3xl border border-slate-300 bg-slate-50 p-3"></textarea>
+            <label class="label-sm">Description</label>
+            <textarea name="description" rows="3" placeholder="Describe the problem" class="hud-textarea mt-2"></textarea>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700">Risk level</label>
-            <select name="risk" class="mt-2 w-full rounded-3xl border border-slate-300 bg-slate-50 p-3">
+            <label class="label-sm">Risk level</label>
+            <select name="risk" class="hud-select mt-2">
               <option value="low">Low</option>
               <option value="medium">Medium</option>
               <option value="high">High</option>
             </select>
           </div>
-          <button type="submit" class="w-full rounded-full bg-slate-900 px-5 py-3 text-white font-semibold transition hover:bg-slate-800">Submit Report</button>
+          <button type="submit" class="btn-cyan w-full px-5 py-3">Submit Report</button>
         </form>
       </div>
 
-      <div class="rounded-3xl bg-white p-6 shadow-xl border border-slate-200">
-        <h3 class="text-xl font-semibold text-slate-900">AI Detection Scan</h3>
-        <p class="mt-2 text-slate-600">This tool is for robot ESP camera uploads only, not community submissions.</p>
+      <div class="hud-panel hud-corner rounded-3xl p-6">
+        <h3 class="text-xl font-bold value-copy">AI Detection Scan</h3>
+        <p class="mt-2 body-copy text-sm">For robot ESP camera uploads only — not community submissions.</p>
         <form id="ai-detect-form" class="mt-5 space-y-4">
           <div>
-            <label class="block text-sm font-medium text-slate-700">Image</label>
-            <input type="file" name="image" accept="image/*" required class="mt-2 w-full rounded-3xl border border-slate-300 bg-slate-50 p-3" />
+            <label class="label-sm">Image</label>
+            <input type="file" name="image" accept="image/*" required class="hud-file mt-2" />
           </div>
           <div class="space-y-3">
-            <label class="block text-sm font-medium text-slate-700">Location</label>
+            <label class="label-sm">Location</label>
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <input name="location" type="text" placeholder="Street / neighbourhood" required class="flex-1 rounded-3xl border border-slate-300 bg-slate-50 p-3" />
-              <button id="use-location-btn" type="button" class="rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">Use my location</button>
+              <input name="location" type="text" placeholder="Street / neighbourhood" required class="hud-input flex-1" />
+              <button id="use-location-btn" type="button" class="btn-ghost px-5 py-3 text-sm whitespace-nowrap">Use my location</button>
             </div>
             <p id="detect-location-status" class="hidden text-sm"></p>
           </div>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label class="block text-sm font-medium text-slate-700">Latitude</label>
-              <input id="lat-input" name="lat" type="text" placeholder="12.9716" class="mt-2 w-full rounded-3xl border border-slate-300 bg-slate-50 p-3" />
+              <label class="label-sm">Latitude</label>
+              <input id="lat-input" name="lat" type="text" placeholder="12.9716" class="hud-input mt-2 mono" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-700">Longitude</label>
-              <input id="lng-input" name="lng" type="text" placeholder="77.5946" class="mt-2 w-full rounded-3xl border border-slate-300 bg-slate-50 p-3" />
+              <label class="label-sm">Longitude</label>
+              <input id="lng-input" name="lng" type="text" placeholder="77.5946" class="hud-input mt-2 mono" />
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700">Description</label>
-            <textarea name="description" rows="3" placeholder="Any context for the image" class="mt-2 w-full rounded-3xl border border-slate-300 bg-slate-50 p-3"></textarea>
+            <label class="label-sm">Description</label>
+            <textarea name="description" rows="3" placeholder="Any context for the image" class="hud-textarea mt-2"></textarea>
           </div>
-          <button type="submit" class="w-full rounded-full bg-blue-700 px-5 py-3 text-white font-semibold transition hover:bg-blue-800">Run Detection</button>
-          <div id="ai-detect-loader" class="mt-4 hidden rounded-3xl border border-slate-200 bg-slate-900/5 p-4 text-slate-900">
+          <button type="submit" class="btn-cyan w-full px-5 py-3">Run Detection</button>
+          <div id="ai-detect-loader" class="scan-loader mt-4 hidden rounded-3xl p-4">
             <div class="flex items-center gap-3">
-              <span class="inline-block h-3 w-3 animate-pulse rounded-full bg-blue-700"></span>
-              <span class="font-semibold">Running detection…</span>
+              <span class="status-dot live"></span>
+              <span class="font-semibold value-copy">Running detection…</span>
             </div>
-            <p class="mt-2 text-sm text-slate-600">Please wait while the image is analyzed.</p>
+            <p class="mt-2 text-sm body-copy">Please wait while the image is analyzed.</p>
           </div>
         </form>
 
-        <div id="ai-detect-result" class="mt-5 hidden rounded-3xl border border-slate-200 bg-slate-50 p-4 text-slate-800"></div>
+        <div id="ai-detect-result" class="mt-5 hidden rounded-3xl border border-cyan-400/15 bg-black/30 p-4 value-copy"></div>
       </div>
 
-      <div class="rounded-3xl bg-white p-6 shadow-xl border border-slate-200">
-        <h3 class="text-xl font-semibold text-slate-900">Latest Robot Detections</h3>
+      <div class="hud-panel hud-corner rounded-3xl p-6">
+        <h3 class="text-xl font-bold value-copy">Latest Robot Detections</h3>
         <div class="mt-4 space-y-3">
           <% robotData.forEach(d => { %>
-            <div class="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+            <div class="rounded-3xl border border-cyan-400/15 bg-black/25 p-4">
               <% if (d.image) { %>
-                <img src="<%= d.image %>" alt="Robot detection image" class="w-full max-h-52 rounded-3xl object-cover border border-slate-200" />
+                <div class="thumb-frame">
+                  <img src="<%= d.image %>" alt="Robot detection image" class="w-full max-h-52 object-cover" />
+                </div>
               <% } %>
               <div class="mt-4 flex items-center justify-between gap-3">
                 <div>
-                  <p class="text-sm text-slate-500"><%= d.location || 'Unknown' %></p>
-                  <p class="mt-1 text-lg font-semibold text-slate-900"><%= d.waterLevel %>cm water, <%= d.potholeDepth %>cm pothole</p>
+                  <p class="label-sm"><%= d.location || 'Unknown' %></p>
+                  <p class="mt-1 text-lg font-semibold mono value-copy"><%= d.waterLevel %>cm water, <%= d.potholeDepth %>cm pothole</p>
                 </div>
-                <span class="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800"><%= d.risk.charAt(0).toUpperCase() + d.risk.slice(1) %></span>
+                <span class="risk-badge <%= d.risk === 'high' ? 'risk-high' : (d.risk === 'medium' ? 'risk-medium' : 'risk-low') %>"><%= d.risk.charAt(0).toUpperCase() + d.risk.slice(1) %></span>
               </div>
               <% if (d.description) { %>
-                <p class="mt-3 text-sm text-slate-600"><%= d.description %></p>
+                <p class="mt-3 text-sm body-copy"><%= d.description %></p>
               <% } %>
             </div>
           <% }) %>
@@ -218,6 +496,7 @@
       </div>
     </aside>
   </section>
+</div>
 </div>
 
 <script>
