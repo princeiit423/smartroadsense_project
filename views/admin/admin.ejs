@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+<h2 class="text-2xl font-bold text-blue-800">Admin Panel</h2>
+
+<section class="mt-4 grid md:grid-cols-3 gap-4">
+  <div class="bg-white/60 p-4 rounded shadow">
+    <h3 class="font-semibold">Users</h3>
+    <% users.forEach(u => { %>
+      <div class="flex justify-between items-center border-b py-2">
+        <div>
+          <strong><%= u.name %></strong><br/>
+          <small class="text-gray-600"><%= u.email %></small>
+        </div>
+        <div>
+          <a class="text-red-600" href="/admin/user/delete/<%= u._id %>">Delete</a>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="bg-white/60 p-4 rounded shadow">
+    <h3 class="font-semibold">User Reports</h3>
+    <% reports.forEach(r => { %>
+      <div class="border-b py-2">
+        <strong><%= r.location %></strong> - <%= r.risk %>
+        <div class="mt-2">
+          <a href="/admin/report/delete/<%= r._id %>" class="text-red-600 mr-2">Delete</a>
+          <a href="/admin/report/verify/<%= r._id %>" class="text-green-600">Verify</a>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="bg-white/60 p-4 rounded shadow">
+    <h3 class="font-semibold">Robot Data</h3>
+    <% robot.forEach(r => { %>
+      <div class="border-b py-2">
+        <strong><%= r.location %></strong> - Water <%= r.waterLevel %>cm
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<section class="mt-6 bg-white/60 p-4 rounded shadow">
+  <h3 class="font-semibold">Comments</h3>
+  <% comments.forEach(c => { %>
+    <div class="flex justify-between items-start border-b py-2">
+      <div>
+        <p><%= c.text %></p>
+        <small class="text-gray-600"><%= new Date(c.timestamp).toLocaleString() %></small>
+      </div>
+      <div>
+        <a class="text-red-600" href="/admin/comment/delete/<%= c._id %>">Delete</a>
+      </div>
+    </div>
+  <% }) %>
+</section>
+
+<%- include('../partials/footer') %>

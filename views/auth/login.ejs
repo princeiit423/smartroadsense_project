@@ -1,0 +1,13 @@
+<%- include('../partials/header') %>
+<div class="max-w-md mx-auto bg-white/60 p-6 rounded-xl shadow mt-8">
+  <h2 class="text-2xl font-bold text-blue-800">Login</h2>
+  <% if (typeof error !== 'undefined') { %>
+    <p class="text-red-600 mt-2"><%= error %></p>
+  <% } %>
+  <form method="POST" action="/login" class="space-y-3 mt-4">
+    <input name="email" type="email" placeholder="Email" class="w-full p-3 rounded border" required />
+    <input name="password" type="password" placeholder="Password" class="w-full p-3 rounded border" required />
+    <button class="w-full bg-blue-700 text-white p-3 rounded">Login</button>
+  </form>
+</div>
+<%- include('../partials/footer') %>

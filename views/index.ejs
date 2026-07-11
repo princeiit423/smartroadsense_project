@@ -1,0 +1,477 @@
+﻿<%- include('partials/header') %>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --dsr-bg: #050a13;
+    --dsr-bg-alt: #070f1c;
+    --dsr-panel: rgba(12, 24, 42, 0.72);
+    --dsr-panel-edge: rgba(56, 189, 248, 0.22);
+    --dsr-border: rgba(56, 189, 248, 0.28);
+    --dsr-cyan: #22d3ee;
+    --dsr-cyan-soft: #7dd3fc;
+    --dsr-green: #4ade80;
+    --dsr-amber: #fbbf24;
+    --dsr-red: #f87171;
+    --dsr-text: #cfe3f5;
+    --dsr-text-dim: #6b8299;
+    --font-display: 'Orbitron', sans-serif;
+    --font-body: 'Rajdhani', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  .dsr-root{
+    background: var(--dsr-bg);
+    color: var(--dsr-text);
+    font-family: var(--font-body);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dsr-root::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse at center, black 0%, transparent 75%);
+    pointer-events: none;
+  }
+
+  .dsr-glow-orb{
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+    pointer-events: none;
+    opacity: 0.35;
+  }
+
+  .dsr-eyebrow{
+    font-family: var(--font-mono);
+    letter-spacing: 0.32em;
+    font-size: 0.7rem;
+    color: var(--dsr-cyan);
+    text-transform: uppercase;
+  }
+
+  .dsr-heading{
+    font-family: var(--font-display);
+    color: #eaf6ff;
+    letter-spacing: 0.01em;
+  }
+
+  .dsr-panel{
+    background: var(--dsr-panel);
+    border: 1px solid var(--dsr-border);
+    backdrop-filter: blur(10px);
+    position: relative;
+    clip-path: polygon(0 12px, 12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  }
+
+  .dsr-panel::before{
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 18px; height: 18px;
+    border-top: 2px solid var(--dsr-cyan);
+    border-left: 2px solid var(--dsr-cyan);
+    opacity: 0.8;
+  }
+  .dsr-panel::after{
+    content: "";
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 18px; height: 18px;
+    border-bottom: 2px solid var(--dsr-cyan);
+    border-right: 2px solid var(--dsr-cyan);
+    opacity: 0.8;
+  }
+
+  .dsr-status-dot{
+    width: 8px; height: 8px;
+    border-radius: 9999px;
+    background: var(--dsr-green);
+    box-shadow: 0 0 8px var(--dsr-green);
+    animation: dsr-pulse 1.8s ease-in-out infinite;
+    display: inline-block;
+  }
+
+  @keyframes dsr-pulse{
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.82); }
+  }
+
+  @keyframes dsr-scan{
+    0% { transform: translateY(-100%); opacity: 0; }
+    10% { opacity: 0.9; }
+    90% { opacity: 0.9; }
+    100% { transform: translateY(100%); opacity: 0; }
+  }
+
+  .dsr-scanline{
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--dsr-cyan), transparent);
+    animation: dsr-scan 3.4s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes dsr-spin-slow{
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .dsr-radar{
+    animation: dsr-spin-slow 6s linear infinite;
+    transform-origin: center;
+  }
+
+  .dsr-mono{ font-family: var(--font-mono); }
+
+  .dsr-btn-primary{
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    background: linear-gradient(135deg, #0891b2, #0369a1);
+    border: 1px solid var(--dsr-cyan-soft);
+    box-shadow: 0 0 22px rgba(34, 211, 238, 0.25);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+  }
+  .dsr-btn-primary:hover{
+    box-shadow: 0 0 34px rgba(34, 211, 238, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .dsr-btn-ghost{
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    background: rgba(56,189,248,0.06);
+    border: 1px solid var(--dsr-border);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .dsr-btn-ghost:hover{
+    background: rgba(56,189,248,0.14);
+    border-color: var(--dsr-cyan-soft);
+  }
+
+  .dsr-progress-track{
+    height: 6px;
+    background: rgba(56,189,248,0.1);
+    border: 1px solid var(--dsr-border);
+    overflow: hidden;
+  }
+  .dsr-progress-fill{
+    height: 100%;
+    background: linear-gradient(90deg, var(--dsr-cyan), var(--dsr-green));
+    box-shadow: 0 0 10px var(--dsr-cyan);
+  }
+
+  .dsr-target-frame{
+    position: relative;
+    border: 1px dashed rgba(125, 211, 252, 0.35);
+  }
+  .dsr-target-frame::before,
+  .dsr-target-frame::after{
+    content: "";
+    position: absolute;
+    width: 22px; height: 22px;
+  }
+  .dsr-target-frame::before{
+    top: -1px; left: -1px;
+    border-top: 2px solid var(--dsr-cyan);
+    border-left: 2px solid var(--dsr-cyan);
+  }
+  .dsr-target-frame::after{
+    bottom: -1px; right: -1px;
+    border-bottom: 2px solid var(--dsr-cyan);
+    border-right: 2px solid var(--dsr-cyan);
+  }
+
+  .dsr-divider{
+    border-top: 1px solid var(--dsr-border);
+  }
+</style>
+
+<div class="dsr-root">
+
+  <!-- ambient glow orbs -->
+  <div class="dsr-glow-orb" style="top:-140px; left:-80px; width:420px; height:420px; background:#0ea5e9;"></div>
+  <div class="dsr-glow-orb" style="bottom:-160px; right:-100px; width:480px; height:480px; background:#22c55e;"></div>
+
+  <!-- TOP STATUS BAR -->
+  <div class="relative border-b border-[var(--dsr-border)] bg-[rgba(5,10,19,0.85)]">
+    <div class="mx-auto max-w-7xl px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="dsr-status-dot"></span>
+        <span class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-text-dim)]">System Status</span>
+        <span class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-green)]">Operational</span>
+      </div>
+      <div class="dsr-mono text-xs uppercase tracking-[0.28em] text-[var(--dsr-amber)]">
+        Classification: <span class="text-[var(--dsr-amber)]">Restricted — Internal Engineering Use</span>
+      </div>
+      <div class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-text-dim)]" id="dsr-clock">
+        -- -- -- &nbsp; --:--:--
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="relative py-20">
+    <div class="relative mx-auto max-w-7xl px-6">
+      <div class="grid gap-14 lg:grid-cols-[1.05fr_0.95fr] items-center">
+
+        <div class="space-y-8">
+          <span class="dsr-eyebrow inline-flex items-center gap-2 border border-[var(--dsr-border)] rounded-full px-4 py-1.5">
+            <span class="dsr-status-dot"></span> Autonomous Road Monitoring System
+          </span>
+
+          <h1 class="dsr-heading text-4xl sm:text-5xl font-black leading-tight">
+            DRIVE&nbsp;SAFE&nbsp;ROVER
+            <span class="block mt-2 text-lg sm:text-xl font-semibold text-[var(--dsr-cyan-soft)] tracking-wide">
+              Road Hazard Detection & Verification Vehicle
+            </span>
+          </h1>
+
+          <p class="max-w-xl text-base leading-8 text-[var(--dsr-text-dim)] font-medium">
+            A sensor-equipped rover and AI-driven monitoring platform that detects potholes and waterlogging
+            in real time — turning raw road-condition data into instant alerts before hazards become accidents.
+          </p>
+
+          <div class="flex flex-wrap gap-4">
+            <a href="/dashboard" class="dsr-btn-primary inline-flex items-center justify-center px-7 py-3 text-sm font-semibold text-white">
+              ▶ VIEW DASHBOARD
+            </a>
+            <a href="/about" class="dsr-btn-ghost inline-flex items-center justify-center px-7 py-3 text-sm font-semibold text-[var(--dsr-cyan-soft)]">
+              MISSION BRIEFING
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 pt-4 max-w-md">
+            <div>
+              <p class="dsr-heading text-2xl text-[var(--dsr-cyan)]">100%</p>
+              <p class="dsr-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">System Integrity</p>
+            </div>
+            <div>
+              <p class="dsr-heading text-2xl text-[var(--dsr-green)]">DSR-2026</p>
+              <p class="dsr-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">Mission Code</p>
+            </div>
+            <div>
+              <p class="dsr-heading text-2xl text-[var(--dsr-amber)]">B.TECH</p>
+              <p class="dsr-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">Final Year Project</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROVER TARGETING FRAME -->
+        <div class="relative">
+          <div class="dsr-panel p-6">
+            <div class="dsr-target-frame relative overflow-hidden rounded-sm" style="aspect-ratio: 4/3;">
+              <div class="dsr-scanline"></div>
+              <!-- Replace /images/rover-hero.png with your actual rover photo -->
+              <img
+                src="/images/rover-hero.png"
+                alt="Drive Safe Rover"
+                class="w-full h-full object-cover"
+                onerror="this.style.display='none'; this.parentElement.querySelector('.dsr-fallback').style.display='flex';"
+              />
+              <div class="dsr-fallback hidden absolute inset-0 flex-col items-center justify-center gap-3 text-center px-6"
+                   style="background: radial-gradient(circle at center, rgba(34,211,238,0.08), transparent 70%);">
+                <svg class="dsr-radar" width="80" height="80" viewBox="0 0 80 80" fill="none">
+                  <circle cx="40" cy="40" r="38" stroke="var(--dsr-cyan)" stroke-opacity="0.25" stroke-width="1"/>
+                  <circle cx="40" cy="40" r="26" stroke="var(--dsr-cyan)" stroke-opacity="0.25" stroke-width="1"/>
+                  <circle cx="40" cy="40" r="14" stroke="var(--dsr-cyan)" stroke-opacity="0.25" stroke-width="1"/>
+                  <path d="M40 40 L40 4 A36 36 0 0 1 72 30 Z" fill="var(--dsr-cyan)" fill-opacity="0.18"/>
+                </svg>
+                <p class="dsr-mono text-xs uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">
+                  Rover Feed Offline
+                </p>
+                <p class="dsr-mono text-[0.65rem] text-[var(--dsr-text-dim)] max-w-[220px]">
+                  Add your rover photo at <span class="text-[var(--dsr-cyan-soft)]">/public/images/rover-hero.png</span>
+                </p>
+              </div>
+
+              <div class="absolute bottom-3 left-3 dsr-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--dsr-cyan-soft)] bg-[rgba(5,10,19,0.6)] px-2 py-1 rounded">
+                GPS LOCK · 22.5726° N, 88.3639° E
+              </div>
+            </div>
+          </div>
+
+          <div class="dsr-panel mt-4 p-4 flex items-center justify-between">
+            <div>
+              <p class="dsr-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">Mission Status</p>
+              <p class="dsr-heading text-lg text-[var(--dsr-amber)] mt-1">In Development</p>
+            </div>
+            <div class="dsr-progress-track w-32">
+              <div class="dsr-progress-fill" style="width: 32%"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- METRICS / PROBLEM STATEMENT -->
+  <section class="relative py-20 border-t border-[var(--dsr-border)]">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="text-center max-w-2xl mx-auto space-y-4 mb-14">
+        <p class="dsr-eyebrow">Threat Assessment</p>
+        <h2 class="dsr-heading text-3xl sm:text-4xl">The road doesn't warn you. This system does.</h2>
+        <p class="text-[var(--dsr-text-dim)] font-medium leading-7">
+          Every monsoon season, undetected hazards cost lives, vehicles, and civic budgets. Drive Safe Rover
+          closes that gap with continuous, automated monitoring.
+        </p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="dsr-panel p-8">
+          <p class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-red)]">Pothole Accidents</p>
+          <h3 class="dsr-heading text-2xl mt-4">3,000+ deaths / year</h3>
+          <p class="mt-3 text-[var(--dsr-text-dim)] font-medium">Proactive detection helps cities flag hazards before they cause harm.</p>
+        </div>
+        <div class="dsr-panel p-8">
+          <p class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-cyan)]">Urban Waterlogging</p>
+          <h3 class="dsr-heading text-2xl mt-4">Severe flooding in key metros</h3>
+          <p class="mt-3 text-[var(--dsr-text-dim)] font-medium">Traffic paralysis and vehicle damage drop with early zone identification.</p>
+        </div>
+        <div class="dsr-panel p-8">
+          <p class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-green)]">Economic Loss</p>
+          <h3 class="dsr-heading text-2xl mt-4">Crores saved annually</h3>
+          <p class="mt-3 text-[var(--dsr-text-dim)] font-medium">Faster repairs cut fuel waste, damage claims, and emergency response cost.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENGINEERING DIVISIONS -->
+  <section class="relative py-20 border-t border-[var(--dsr-border)] bg-[rgba(5,10,19,0.5)]">
+    <div class="mx-auto max-w-7xl px-6">
+      <p class="dsr-eyebrow text-center mb-3">Operational Command</p>
+      <h2 class="dsr-heading text-3xl sm:text-4xl text-center mb-14">How the mission runs</h2>
+
+      <div class="grid gap-6 lg:grid-cols-4">
+        <div class="dsr-panel p-7">
+          <div class="inline-flex h-12 w-12 items-center justify-center border border-[var(--dsr-border)] text-[var(--dsr-cyan)] dsr-mono text-lg">01</div>
+          <h3 class="dsr-heading text-lg mt-5">Robot Detection</h3>
+          <p class="mt-3 text-sm text-[var(--dsr-text-dim)] font-medium">Sensor-equipped rover scans road surface and water depth in real time.</p>
+        </div>
+        <div class="dsr-panel p-7">
+          <div class="inline-flex h-12 w-12 items-center justify-center border border-[var(--dsr-border)] text-[var(--dsr-cyan)] dsr-mono text-lg">02</div>
+          <h3 class="dsr-heading text-lg mt-5">Data Transmission</h3>
+          <p class="mt-3 text-sm text-[var(--dsr-text-dim)] font-medium">Road metrics stream securely to the live monitoring dashboard.</p>
+        </div>
+        <div class="dsr-panel p-7">
+          <div class="inline-flex h-12 w-12 items-center justify-center border border-[var(--dsr-border)] text-[var(--dsr-cyan)] dsr-mono text-lg">03</div>
+          <h3 class="dsr-heading text-lg mt-5">Smart Analysis</h3>
+          <p class="mt-3 text-sm text-[var(--dsr-text-dim)] font-medium">AI scores hazard severity and recommends priority repairs.</p>
+        </div>
+        <div class="dsr-panel p-7">
+          <div class="inline-flex h-12 w-12 items-center justify-center border border-[var(--dsr-border)] text-[var(--dsr-cyan)] dsr-mono text-lg">04</div>
+          <h3 class="dsr-heading text-lg mt-5">Live Dashboard</h3>
+          <p class="mt-3 text-sm text-[var(--dsr-text-dim)] font-medium">City teams view condition maps, alerts, and priority zones at a glance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TERMINAL / IMPACT -->
+  <section class="relative py-20 border-t border-[var(--dsr-border)]">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] items-start">
+
+        <div class="space-y-6">
+          <p class="dsr-eyebrow">Why This Project</p>
+          <h2 class="dsr-heading text-3xl sm:text-4xl leading-tight">Built to keep roads readable, and communities moving.</h2>
+          <p class="text-[var(--dsr-text-dim)] font-medium leading-7">
+            A command-center interface makes complex monitoring easier to act on — alerting authorities
+            before small defects become major incidents.
+          </p>
+          <ul class="space-y-4">
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 dsr-mono text-[var(--dsr-green)]">▸</span>
+              <span class="text-[var(--dsr-text)] font-medium">Prevents accidents during monsoon seasons</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 dsr-mono text-[var(--dsr-green)]">▸</span>
+              <span class="text-[var(--dsr-text)] font-medium">Helps municipalities prioritize repairs</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 dsr-mono text-[var(--dsr-green)]">▸</span>
+              <span class="text-[var(--dsr-text)] font-medium">Saves lives, fuel, and emergency response time</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 dsr-mono text-[var(--dsr-green)]">▸</span>
+              <span class="text-[var(--dsr-text)] font-medium">Supports Smart City & Digital India goals</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- MISSION TERMINAL -->
+        <div class="dsr-panel p-0 overflow-hidden">
+          <div class="flex items-center justify-between px-5 py-3 border-b border-[var(--dsr-border)] bg-[rgba(5,10,19,0.6)]">
+            <span class="dsr-mono text-xs uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">Mission Terminal</span>
+            <div class="flex gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--dsr-red)] opacity-60"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--dsr-amber)] opacity-60"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--dsr-green)] opacity-60"></span>
+            </div>
+          </div>
+          <div class="dsr-mono text-sm leading-7 px-5 py-6 text-[var(--dsr-cyan-soft)]">
+            <p>&gt; initializing drive safe rover monitoring system...</p>
+            <p>&gt; loading mission parameters...</p>
+            <p>&gt; checking subsystems...</p>
+            <p class="pl-4 text-[var(--dsr-text-dim)]">[ mechanical system ]......... <span class="text-[var(--dsr-green)]">ready</span></p>
+            <p class="pl-4 text-[var(--dsr-text-dim)]">[ iot &amp; embedded system ].... <span class="text-[var(--dsr-green)]">ready</span></p>
+            <p class="pl-4 text-[var(--dsr-text-dim)]">[ software system ]........... <span class="text-[var(--dsr-green)]">ready</span></p>
+            <p class="pl-4 text-[var(--dsr-text-dim)]">[ ai classification model ].. <span class="text-[var(--dsr-amber)]">calibrating</span></p>
+            <p class="mt-3">&gt; status: <span class="text-[var(--dsr-amber)]">in development</span></p>
+            <p>&gt; awaiting full deployment<span class="dsr-cursor">_</span></p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="relative py-20 border-t border-[var(--dsr-border)] text-center">
+    <div class="dsr-glow-orb" style="top:0; left:50%; transform:translateX(-50%); width:500px; height:260px; background:#0ea5e9; opacity:0.18;"></div>
+    <div class="relative mx-auto max-w-2xl px-6 space-y-5">
+      <p class="dsr-eyebrow">Join the Mission</p>
+      <h2 class="dsr-heading text-3xl sm:text-4xl">Building safer roads for India 🇮🇳</h2>
+      <p class="text-[var(--dsr-text-dim)] font-medium leading-7">
+        Follow the build, explore the live dashboard, or reach out to collaborate on the project.
+      </p>
+      <a href="/contact" class="dsr-btn-primary inline-flex items-center justify-center px-8 py-3 text-sm font-semibold text-white mt-2">
+        ▶ GET INVOLVED
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  (function () {
+    var el = document.getElementById('dsr-clock');
+    if (!el) return;
+    function pad(n) { return n.toString().padStart(2, '0'); }
+    function tick() {
+      var d = new Date();
+      var day = pad(d.getDate());
+      var months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      var dateStr = day + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+      var timeStr = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      el.textContent = dateStr + '  •  ' + timeStr;
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
+
+<%- include('partials/footer') %>

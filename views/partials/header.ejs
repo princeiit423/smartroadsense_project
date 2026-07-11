@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title><%= typeof title !== 'undefined' ? title : 'SmartRoadSense' %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .animate-float {
+      animation: float 7s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-100 via-slate-100 to-white min-h-screen text-slate-900">
+<header class="sticky top-0 z-50 border-b border-white/70 bg-white/60 backdrop-blur-xl shadow-sm">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+    <a href="/" class="flex items-center gap-3 text-2xl font-semibold tracking-tight text-slate-900">
+      <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-500/20">S</span>
+      SmartRoadSense
+    </a>
+    <nav class="flex flex-wrap items-center gap-3 text-sm font-medium text-slate-700">
+      <a href="/" class="rounded-full px-4 py-2 transition hover:bg-blue-100 hover:text-blue-800">Home</a>
+      <a href="/dashboard" class="rounded-full px-4 py-2 transition hover:bg-blue-100 hover:text-blue-800">Dashboard</a>
+      <a href="/signup" class="rounded-full px-4 py-2 transition hover:bg-blue-100 hover:text-blue-800">Sign Up</a>
+      <% if (!currentUser) { %>
+        <a href="/login" class="rounded-full px-4 py-2 border border-blue-200 bg-white text-blue-700 transition hover:bg-blue-50">Login</a>
+      <% } else { %>
+        <a href="/profile" class="rounded-full px-4 py-2 transition hover:bg-blue-100 hover:text-blue-800">Profile</a>
+        <% if (currentUser.role==='admin') { %>
+          <a href="/admin" class="rounded-full px-4 py-2 transition hover:bg-blue-100 hover:text-blue-800">Admin</a>
+        <% } %>
+        <a href="/logout" class="rounded-full px-4 py-2 border border-blue-200 bg-white text-blue-700 transition hover:bg-blue-50">Logout</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<main class="p-6 max-w-7xl mx-auto">
