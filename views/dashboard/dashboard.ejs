@@ -43,7 +43,7 @@
                 <div class="text-slate-700 text-sm">Reported by</div>
                 <div class="mt-2 text-lg font-semibold text-slate-900"><%= r.name || 'Anonymous' %></div>
                 <div class="mt-4 text-sm text-slate-600">Location</div>
-                <div class="text-slate-800"><%= r.address || r.location || 'Unknown location' %></div>
+                <div class="text-slate-800"><%= r.location  || r.address || 'Unknown location' %></div>
                 <% if (!r.address && r.lat != null && r.lng != null) { %>
                   <div class="mt-3 text-sm text-slate-600">Coordinates</div>
                   <div class="text-slate-800">Lat: <%= r.lat %>, Lng: <%= r.lng %></div>

@@ -1,477 +1,456 @@
-﻿<%- include('partials/header') %>
-
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title><%= typeof title !== 'undefined' ? title : 'Drive Safe Rover — Tactical Command Center' %></title>
+<script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          hud: {
+            bg: '#040911',
+            panel: '#081524',
+            panel2: '#0B1B2E',
+            line: '#12324f',
+            cyan: '#5EEAFF',
+            cyan2: '#2BB6D9',
+            green: '#5CFFB1',
+            amber: '#FFC15E',
+            red: '#FF5C6C',
+          }
+        },
+        fontFamily: {
+          display: ['Orbitron', 'sans-serif'],
+          body: ['Rajdhani', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
 <style>
-  :root{
-    --dsr-bg: #050a13;
-    --dsr-bg-alt: #070f1c;
-    --dsr-panel: rgba(12, 24, 42, 0.72);
-    --dsr-panel-edge: rgba(56, 189, 248, 0.22);
-    --dsr-border: rgba(56, 189, 248, 0.28);
-    --dsr-cyan: #22d3ee;
-    --dsr-cyan-soft: #7dd3fc;
-    --dsr-green: #4ade80;
-    --dsr-amber: #fbbf24;
-    --dsr-red: #f87171;
-    --dsr-text: #cfe3f5;
-    --dsr-text-dim: #6b8299;
-    --font-display: 'Orbitron', sans-serif;
-    --font-body: 'Rajdhani', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
-  }
+  html, body { height: 100%; overflow: hidden; background: #040911; }
+  body { font-family: 'Rajdhani', sans-serif; }
+  .font-display { font-family: 'Orbitron', sans-serif; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
 
-  .dsr-root{
-    background: var(--dsr-bg);
-    color: var(--dsr-text);
-    font-family: var(--font-body);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .dsr-root::before{
-    content: "";
-    position: absolute;
-    inset: 0;
+  /* Ambient grid + vignette backdrop */
+  .hud-backdrop {
     background-image:
-      linear-gradient(rgba(56,189,248,0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56,189,248,0.05) 1px, transparent 1px);
-    background-size: 42px 42px;
-    mask-image: radial-gradient(ellipse at center, black 0%, transparent 75%);
-    pointer-events: none;
+      radial-gradient(ellipse at 50% -10%, rgba(94,234,255,0.09), transparent 55%),
+      linear-gradient(rgba(94,234,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94,234,255,0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 34px 34px, 34px 34px;
   }
 
-  .dsr-glow-orb{
-    position: absolute;
-    border-radius: 9999px;
-    filter: blur(90px);
-    pointer-events: none;
-    opacity: 0.35;
-  }
-
-  .dsr-eyebrow{
-    font-family: var(--font-mono);
-    letter-spacing: 0.32em;
-    font-size: 0.7rem;
-    color: var(--dsr-cyan);
-    text-transform: uppercase;
-  }
-
-  .dsr-heading{
-    font-family: var(--font-display);
-    color: #eaf6ff;
-    letter-spacing: 0.01em;
-  }
-
-  .dsr-panel{
-    background: var(--dsr-panel);
-    border: 1px solid var(--dsr-border);
-    backdrop-filter: blur(10px);
+  .panel {
+    background: linear-gradient(180deg, rgba(11,27,46,0.85), rgba(6,15,26,0.85));
+    border: 1px solid rgba(94,234,255,0.18);
     position: relative;
-    clip-path: polygon(0 12px, 12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
   }
-
-  .dsr-panel::before{
-    content: "";
-    position: absolute;
-    top: 0; left: 0;
-    width: 18px; height: 18px;
-    border-top: 2px solid var(--dsr-cyan);
-    border-left: 2px solid var(--dsr-cyan);
-    opacity: 0.8;
-  }
-  .dsr-panel::after{
-    content: "";
-    position: absolute;
-    bottom: 0; right: 0;
-    width: 18px; height: 18px;
-    border-bottom: 2px solid var(--dsr-cyan);
-    border-right: 2px solid var(--dsr-cyan);
-    opacity: 0.8;
-  }
-
-  .dsr-status-dot{
-    width: 8px; height: 8px;
-    border-radius: 9999px;
-    background: var(--dsr-green);
-    box-shadow: 0 0 8px var(--dsr-green);
-    animation: dsr-pulse 1.8s ease-in-out infinite;
-    display: inline-block;
-  }
-
-  @keyframes dsr-pulse{
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.82); }
-  }
-
-  @keyframes dsr-scan{
-    0% { transform: translateY(-100%); opacity: 0; }
-    10% { opacity: 0.9; }
-    90% { opacity: 0.9; }
-    100% { transform: translateY(100%); opacity: 0; }
-  }
-
-  .dsr-scanline{
-    position: absolute;
-    left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--dsr-cyan), transparent);
-    animation: dsr-scan 3.4s linear infinite;
+  .panel::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(94,234,255,0.06), transparent 40%);
     pointer-events: none;
   }
+  .corner { position: absolute; width: 10px; height: 10px; border-color: #5EEAFF; opacity: .7; }
+  .corner-tl { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }
+  .corner-tr { top: -1px; right: -1px; border-top: 2px solid; border-right: 2px solid; }
+  .corner-bl { bottom: -1px; left: -1px; border-bottom: 2px solid; border-left: 2px solid; }
+  .corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
 
-  @keyframes dsr-spin-slow{
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
+  .glow-text { text-shadow: 0 0 12px currentColor; }
+  .eyebrow { letter-spacing: 0.18em; }
 
-  .dsr-radar{
-    animation: dsr-spin-slow 6s linear infinite;
-    transform-origin: center;
-  }
-
-  .dsr-mono{ font-family: var(--font-mono); }
-
-  .dsr-btn-primary{
-    font-family: var(--font-mono);
-    letter-spacing: 0.08em;
-    background: linear-gradient(135deg, #0891b2, #0369a1);
-    border: 1px solid var(--dsr-cyan-soft);
-    box-shadow: 0 0 22px rgba(34, 211, 238, 0.25);
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-    transition: box-shadow 0.2s ease, transform 0.15s ease;
-  }
-  .dsr-btn-primary:hover{
-    box-shadow: 0 0 34px rgba(34, 211, 238, 0.45);
-    transform: translateY(-1px);
+  .pulse-dot { box-shadow: 0 0 0 0 rgba(92,255,177,0.7); animation: pulseDot 2s infinite; }
+  @keyframes pulseDot {
+    0% { box-shadow: 0 0 0 0 rgba(92,255,177,0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(92,255,177,0); }
+    100% { box-shadow: 0 0 0 0 rgba(92,255,177,0); }
   }
 
-  .dsr-btn-ghost{
-    font-family: var(--font-mono);
-    letter-spacing: 0.08em;
-    background: rgba(56,189,248,0.06);
-    border: 1px solid var(--dsr-border);
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-    transition: background 0.2s ease, border-color 0.2s ease;
-  }
-  .dsr-btn-ghost:hover{
-    background: rgba(56,189,248,0.14);
-    border-color: var(--dsr-cyan-soft);
-  }
+  @keyframes sweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .radar-sweep { animation: sweep 4s linear infinite; transform-origin: center; }
 
-  .dsr-progress-track{
-    height: 6px;
-    background: rgba(56,189,248,0.1);
-    border: 1px solid var(--dsr-border);
-    overflow: hidden;
-  }
-  .dsr-progress-fill{
-    height: 100%;
-    background: linear-gradient(90deg, var(--dsr-cyan), var(--dsr-green));
-    box-shadow: 0 0 10px var(--dsr-cyan);
-  }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .float { animation: floaty 6s ease-in-out infinite; }
 
-  .dsr-target-frame{
-    position: relative;
-    border: 1px dashed rgba(125, 211, 252, 0.35);
-  }
-  .dsr-target-frame::before,
-  .dsr-target-frame::after{
-    content: "";
-    position: absolute;
-    width: 22px; height: 22px;
-  }
-  .dsr-target-frame::before{
-    top: -1px; left: -1px;
-    border-top: 2px solid var(--dsr-cyan);
-    border-left: 2px solid var(--dsr-cyan);
-  }
-  .dsr-target-frame::after{
-    bottom: -1px; right: -1px;
-    border-bottom: 2px solid var(--dsr-cyan);
-    border-right: 2px solid var(--dsr-cyan);
-  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .caret { animation: blink 1s step-end infinite; }
 
-  .dsr-divider{
-    border-top: 1px solid var(--dsr-border);
-  }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-thumb { background: rgba(94,234,255,0.25); }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  .nav-pill { transition: all .15s ease; }
+  .nav-pill:hover { background: rgba(94,234,255,0.1); border-color: rgba(94,234,255,0.5); color: #5EEAFF; }
 </style>
+</head>
+<body class="h-screen w-screen text-slate-200 hud-backdrop overflow-hidden">
 
-<div class="dsr-root">
+<div class="h-screen w-screen grid grid-rows-[auto_auto_1fr_auto] gap-2 px-3 pt-2 pb-2 max-w-[1800px] mx-auto">
 
-  <!-- ambient glow orbs -->
-  <div class="dsr-glow-orb" style="top:-140px; left:-80px; width:420px; height:420px; background:#0ea5e9;"></div>
-  <div class="dsr-glow-orb" style="bottom:-160px; right:-100px; width:480px; height:480px; background:#22c55e;"></div>
+  <!-- ============ TOP HEADER ============ -->
+  <header class="panel rounded-md px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
 
-  <!-- TOP STATUS BAR -->
-  <div class="relative border-b border-[var(--dsr-border)] bg-[rgba(5,10,19,0.85)]">
-    <div class="mx-auto max-w-7xl px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span class="dsr-status-dot"></span>
-        <span class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-text-dim)]">System Status</span>
-        <span class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-green)]">Operational</span>
+    <a href="/" class="flex items-center gap-3">
+      <span class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-hud-cyan/10 border border-hud-cyan/40 text-hud-cyan font-display text-sm">DSR</span>
+      <div class="leading-tight">
+        <div class="font-display text-lg tracking-wide text-white">DRIVE <span class="text-hud-cyan">SAFE</span> <span class="text-hud-green">ROVER</span></div>
+        <div class="text-[10px] eyebrow text-slate-400 -mt-0.5">TACTICAL ENGINEERING COMMAND CENTER</div>
       </div>
-      <div class="dsr-mono text-xs uppercase tracking-[0.28em] text-[var(--dsr-amber)]">
-        Classification: <span class="text-[var(--dsr-amber)]">Restricted — Internal Engineering Use</span>
+    </a>
+
+    <div class="hidden lg:flex items-center gap-2 text-[11px] eyebrow">
+      <span class="text-slate-500">CLASSIFICATION</span>
+      <span class="text-hud-amber font-semibold">RESTRICTED</span>
+      <span class="text-slate-600">· INTERNAL ENGINEERING USE ONLY</span>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 text-xs">
+        <span class="text-slate-400 eyebrow">SYSTEM STATUS</span>
+        <span class="font-semibold text-hud-green">STANDBY</span>
+        <span class="h-2 w-2 rounded-full bg-hud-green pulse-dot"></span>
       </div>
-      <div class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-text-dim)]" id="dsr-clock">
-        -- -- -- &nbsp; --:--:--
+      <div id="clockBox" class="font-mono text-xs text-hud-cyan border border-hud-line rounded px-2 py-1 text-right leading-tight">
+        <div id="clockDate">--</div>
+        <div id="clockTime">--</div>
       </div>
+    </div>
+  </header>
+
+  <!-- ============ AUTH / NAV STRIP ============ -->
+  <nav class="panel rounded-md px-3 py-1.5 flex items-center justify-end gap-2 text-[11px] font-semibold eyebrow">
+    <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+    <a href="/" class="nav-pill rounded-full px-3 py-1 border border-hud-line text-slate-300">HOME</a>
+    <a href="/dashboard" class="nav-pill rounded-full px-3 py-1 border border-hud-line text-slate-300">DASHBOARD</a>
+    <a href="/signup" class="nav-pill rounded-full px-3 py-1 border border-hud-line text-slate-300">SIGN UP</a>
+    <% if (typeof currentUser === 'undefined' || !currentUser) { %>
+      <a href="/login" class="nav-pill rounded-full px-3 py-1 border border-hud-cyan/40 text-hud-cyan bg-hud-cyan/5">LOGIN</a>
+    <% } else { %>
+      <a href="/profile" class="nav-pill rounded-full px-3 py-1 border border-hud-line text-slate-300">PROFILE</a>
+      <% if (currentUser.role === 'admin') { %>
+        <a href="/admin" class="nav-pill rounded-full px-3 py-1 border border-hud-amber/40 text-hud-amber bg-hud-amber/5">ADMIN</a>
+      <% } %>
+      <a href="/logout" class="nav-pill rounded-full px-3 py-1 border border-hud-red/40 text-hud-red bg-hud-red/5">LOGOUT</a>
+    <% } %>
+  </nav>
+
+  <!-- ============ MAIN GRID ============ -->
+  <div class="grid grid-cols-[190px_1fr_260px] gap-2 min-h-0">
+
+    <!-- LEFT SIDEBAR : MISSION CONSOLE -->
+    <aside class="panel rounded-md p-3 flex flex-col min-h-0">
+      <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+      <div class="text-[11px] eyebrow text-hud-cyan font-semibold mb-2">MISSION CONSOLE</div>
+      <ul class="flex-1 flex flex-col gap-1 text-[12px] font-semibold overflow-y-auto">
+        <li><a href="/dashboard" class="flex items-center gap-2 rounded px-2 py-1.5 bg-hud-cyan/10 border border-hud-cyan/40 text-hud-cyan">▣ DASHBOARD</a></li>
+        <li><a href="#" class="flex items-center gap-2 rounded px-2 py-1.5 text-slate-400 hover:text-hud-cyan hover:bg-white/5">◈ MISSION OVERVIEW</a></li>
+        <li><a href="#" class="flex items-center gap-2 rounded px-2 py-1.5 text-slate-400 hover:text-hud-cyan hover:bg-white/5">◷ PROJECT EVOLUTION</a></li>
+        <li><a href="#" class="flex items-center gap-2 rounded px-2 py-1.5 text-slate-400 hover:text-hud-cyan hover:bg-white/5">⛨ ENGINEERING DIVISIONS</a></li>
+        <li><a href="#" class="flex items-center gap-2 rounded px-2 py-1.5 text-slate-400 hover:text-hud-cyan hover:bg-white/5">♜ TEAM COMMAND</a></li>
+        <li><a href="#" class="flex items-center gap-2 rounded px-2 py-1.5 text-slate-400 hover:text-hud-cyan hover:bg-white/5">⚙ TECHNOLOGY STACK</a></li>
+        <li><a href="#" class="flex items-center gap-2 rounded px-2 py-1.5 text-slate-400 hover:text-hud-cyan hover:bg-white/5">☰ MISSION TIMELINE</a></li>
+        <li><a href="#" class="flex items-center gap-2 rounded px-2 py-1.5 text-slate-400 hover:text-hud-cyan hover:bg-white/5">▤ DOCUMENTATION</a></li>
+        <li><a href="#" class="flex items-center gap-2 rounded px-2 py-1.5 text-slate-400 hover:text-hud-cyan hover:bg-white/5">▥ TERMINAL LOGS</a></li>
+        <li><a href="#" class="flex items-center gap-2 rounded px-2 py-1.5 text-slate-400 hover:text-hud-cyan hover:bg-white/5">▦ GALLERY</a></li>
+        <li><a href="#" class="flex items-center gap-2 rounded px-2 py-1.5 text-slate-400 hover:text-hud-cyan hover:bg-white/5">▧ REPORTS</a></li>
+      </ul>
+      <div class="mt-2 pt-2 border-t border-hud-line text-center">
+        <div class="text-[10px] eyebrow text-slate-500">MISSION CODE</div>
+        <div class="font-display text-sm text-hud-green">DSR-2026</div>
+      </div>
+    </aside>
+
+    <!-- CENTER COLUMN -->
+    <div class="grid grid-rows-[1fr_auto] gap-2 min-h-0">
+
+      <!-- HERO ROW -->
+      <div class="grid grid-cols-[170px_1fr_170px] gap-2 min-h-0">
+
+        <!-- hero left stats -->
+        <div class="flex flex-col gap-2 min-h-0">
+          <div class="panel rounded-md p-2.5 flex-1 flex flex-col justify-center">
+            <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+            <div class="text-[10px] eyebrow text-slate-400">— MISSION STATUS —</div>
+            <div class="font-display text-sm text-hud-green mt-1">DEPLOYED</div>
+            <div class="text-[10px] text-hud-amber mt-1 leading-tight">⚠ EXECUTION PHASE<br/>STARTING TODAY</div>
+          </div>
+          <div class="panel rounded-md p-2.5 flex-1 flex flex-col justify-center text-[11px]">
+            <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+            <div class="text-slate-400">MISSION DURATION</div>
+            <div class="font-mono text-hud-cyan mt-1">07 JUL 2025</div>
+            <div class="text-slate-500 text-[10px]">TO</div>
+            <div class="font-mono text-hud-cyan">16 JUL 2026</div>
+          </div>
+          <div class="panel rounded-md p-2.5 flex-1 flex flex-col justify-center">
+            <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+            <div class="text-[10px] text-slate-400">PROJECT TYPE</div>
+            <div class="text-[12px] font-semibold text-white mt-1">FINAL YEAR B.TECH PROJECT</div>
+          </div>
+        </div>
+
+        <!-- rover visual -->
+        <div class="panel rounded-md relative overflow-hidden flex items-center justify-center min-h-0">
+          <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+          <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+          <div class="absolute top-2 left-1/2 -translate-x-1/2 text-center">
+            <div class="font-display text-xl md:text-2xl tracking-widest text-white">
+      
+            </div>
+          </div>
+
+          <!-- Rover image -->
+          <img
+            src="/images/car.jpeg"
+            alt="Drive Safe Rover"
+            class="w-[82%] max-h-[70%] object-contain float mt-6"
+            style="filter: drop-shadow(0 0 22px rgba(94,234,255,0.25));"
+          />
+          <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(ellipse at 50% 55%, transparent 40%, rgba(4,9,17,0.55) 100%);"></div>
+
+          <div class="absolute bottom-2 left-2 flex items-center gap-1.5 text-[10px] font-mono text-hud-green">
+            <span class="h-1.5 w-1.5 rounded-full bg-hud-green pulse-dot"></span> GPS LOCK 22.5726°N 88.3639°E
+          </div>
+          <div class="absolute bottom-2 right-2 text-[10px] font-mono text-hud-cyan">SYS INTEGRITY <span class="text-hud-green font-semibold">100%</span></div>
+        </div>
+
+        <!-- hero right: radar + integrity -->
+        <div class="flex flex-col gap-2 min-h-0">
+          <div class="panel rounded-md flex-[1.4] flex items-center justify-center relative">
+            <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+            <svg viewBox="0 0 120 120" class="w-[85%] h-[85%]">
+              <circle cx="60" cy="60" r="55" fill="none" stroke="#12324f" stroke-width="1"/>
+              <circle cx="60" cy="60" r="38" fill="none" stroke="#12324f" stroke-width="1"/>
+              <circle cx="60" cy="60" r="20" fill="none" stroke="#12324f" stroke-width="1"/>
+              <line x1="5" y1="60" x2="115" y2="60" stroke="#12324f"/>
+              <line x1="60" y1="5" x2="60" y2="115" stroke="#12324f"/>
+              <g class="radar-sweep" style="transform-box: fill-box; transform-origin: 60px 60px;">
+                <path d="M60 60 L60 5 A55 55 0 0 1 100 25 Z" fill="#5EEAFF" opacity="0.15"/>
+              </g>
+              <circle cx="80" cy="35" r="2.5" fill="#5CFFB1"/>
+              <circle cx="45" cy="80" r="2" fill="#5EEAFF"/>
+            </svg>
+          </div>
+          <div class="panel rounded-md p-2.5 flex-1 flex flex-col justify-center">
+            <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+            <div class="text-[10px] eyebrow text-slate-400">SYSTEM INTEGRITY</div>
+            <div class="flex items-end gap-1 mt-1 h-5">
+              <svg viewBox="0 0 100 20" class="w-full h-full"><polyline points="0,15 15,15 22,4 30,18 38,10 48,15 60,15 68,6 76,15 100,15" fill="none" stroke="#5CFFB1" stroke-width="2"/></svg>
+            </div>
+            <div class="font-display text-hud-green text-lg leading-none mt-1">100%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS ROW -->
+      <div class="panel rounded-md px-4 py-2 flex items-center gap-4">
+        <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+        <div class="text-[11px] eyebrow text-slate-400 whitespace-nowrap">⌁ OVERALL PROJECT PROGRESS</div>
+        <div class="font-display text-hud-green text-lg">75%</div>
+        <div class="flex-1 h-2 rounded-full bg-hud-line/60 overflow-hidden relative">
+          <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-hud-green to-hud-cyan" style="width:2%"></div>
+        </div>
+        <div class="hidden md:flex gap-6 text-[10px] font-mono text-slate-500">
+          <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+        </div>
+        <div class="text-right border-l border-hud-line pl-4">
+          <div class="text-[10px] eyebrow text-slate-400">STATUS</div>
+          <div class="font-display text-xs text-hud-red">NOT STARTED</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="grid grid-rows-[auto_1fr] gap-2 min-h-0">
+      <!-- countdown -->
+      <div class="panel rounded-md p-3">
+        <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+        <div class="text-[10px] eyebrow text-slate-400 text-center">MISSION COUNTDOWN</div>
+        <div id="countdown" class="font-display text-hud-cyan glow-text text-xl text-center tracking-wider mt-1">--:--:--:--</div>
+        <div class="grid grid-cols-4 text-center text-[9px] text-slate-500 eyebrow -mt-1">
+          <span>DAYS</span><span>HRS</span><span>MIN</span><span>SEC</span>
+        </div>
+        <div class="mt-2 text-[11px] text-slate-400 flex items-center gap-1">📅 MISSION DEADLINE</div>
+        <div class="font-mono text-xs text-white">16 JULY 2026</div>
+        <div class="mt-2 text-center text-[10px] font-semibold text-hud-red border border-hud-red/40 bg-hud-red/10 rounded py-1">ZERO HOUR: 23:59 IST</div>
+      </div>
+
+      <!-- team command -->
+      <div class="panel rounded-md p-3 flex flex-col min-h-0">
+        <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+        <div class="text-[10px] eyebrow text-slate-400 mb-1.5">TEAM COMMAND</div>
+        <div class="flex-1 flex flex-col gap-1.5 overflow-y-auto text-[11px]">
+          <div class="flex items-center gap-2">
+            <span class="h-7 w-7 rounded-full bg-hud-cyan/15 border border-hud-cyan/40 flex items-center justify-center text-[10px] font-semibold text-hud-cyan">AS</span>
+            <div class="leading-tight flex-1">
+              <div class="font-semibold text-white">AQDAS SULTAN <span class="text-hud-green text-[9px] border border-hud-green/40 rounded px-1 ml-1">LEAD</span></div>
+              <div class="text-slate-500 text-[10px]">IoT &amp; Embedded Systems</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="h-7 w-7 rounded-full bg-hud-cyan/15 border border-hud-cyan/40 flex items-center justify-center text-[10px] font-semibold text-hud-cyan">FH</span>
+            <div class="leading-tight flex-1">
+              <div class="font-semibold text-white">FAIZ HUSSAIN</div>
+              <div class="text-slate-500 text-[10px]">Software System Development</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="h-7 w-7 rounded-full bg-hud-cyan/15 border border-hud-cyan/40 flex items-center justify-center text-[10px] font-semibold text-hud-cyan">AS</span>
+            <div class="leading-tight flex-1">
+              <div class="font-semibold text-white">ABHISHEK SINHA</div>
+              <div class="text-slate-500 text-[10px]">Mechanical System Design</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="h-7 w-7 rounded-full bg-hud-cyan/15 border border-hud-cyan/40 flex items-center justify-center text-[10px] font-semibold text-hud-cyan">AP</span>
+            <div class="leading-tight flex-1">
+              <div class="font-semibold text-white">APOORVA PANDIT</div>
+              <div class="text-slate-500 text-[10px]">Mechanical System Design</div>
+            </div>
+          </div>
+        </div>
+        <a href="#" class="mt-1.5 text-center text-[10px] eyebrow text-hud-cyan border border-hud-cyan/30 rounded py-1 hover:bg-hud-cyan/10">VIEW FULL TEAM PROFILE »</a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============ BOTTOM ROW ============ -->
+  <div class="grid grid-cols-3 gap-2 h-[168px]">
+
+    <!-- engineering divisions -->
+    <div class="panel rounded-md p-2.5 flex flex-col min-h-0">
+      <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+      <div class="text-[10px] eyebrow text-slate-400 mb-1.5">ENGINEERING DIVISIONS — OPERATIONAL COMMAND</div>
+      <div class="grid grid-cols-3 gap-1.5 flex-1 min-h-0 text-[10px]">
+        <div class="rounded border border-hud-line bg-white/[0.02] p-1.5 flex flex-col">
+          <div class="text-slate-400">OPERATION ALPHA</div>
+          <div class="font-display text-[11px] text-white leading-tight">MECHANICAL</div>
+          <div class="text-hud-green font-semibold mt-0.5">ONLINE</div>
+          <div class="text-slate-500 mt-auto leading-tight">Abhishek Sinha · Apoorva Pandit</div>
+        </div>
+        <div class="rounded border border-hud-line bg-white/[0.02] p-1.5 flex flex-col">
+          <div class="text-slate-400">OPERATION BRAVO</div>
+          <div class="font-display text-[11px] text-white leading-tight">IOT &amp; EMBEDDED</div>
+          <div class="text-hud-green font-semibold mt-0.5">ONLINE</div>
+          <div class="text-slate-500 mt-auto leading-tight">Aqdas Sultan</div>
+        </div>
+        <div class="rounded border border-hud-line bg-white/[0.02] p-1.5 flex flex-col">
+          <div class="text-slate-400">OPERATION CHARLIE</div>
+          <div class="font-display text-[11px] text-white leading-tight">SOFTWARE</div>
+          <div class="text-hud-green font-semibold mt-0.5">ONLINE</div>
+          <div class="text-slate-500 mt-auto leading-tight">Faiz Hussain</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- project evolution timeline -->
+    <div class="panel rounded-md p-2.5 flex flex-col min-h-0">
+      <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+      <div class="text-[10px] eyebrow text-slate-400 mb-1.5">PROJECT EVOLUTION TIMELINE</div>
+      <div class="flex-1 overflow-y-auto text-[10px] space-y-1 pr-1">
+        <div class="flex gap-2"><span class="text-hud-cyan font-mono w-14 shrink-0">JUN 25</span><span class="text-slate-300">Mini project initiated — road-drying rover</span></div>
+        <div class="flex gap-2"><span class="text-hud-cyan font-mono w-14 shrink-0">JUL 25</span><span class="text-slate-300">Drive Safe Rover concept adopted</span></div>
+        <div class="flex gap-2"><span class="text-hud-cyan font-mono w-14 shrink-0">DEC 25</span><span class="text-slate-300">Mid-project demo — half prototype</span></div>
+        <div class="flex gap-2"><span class="text-hud-cyan font-mono w-14 shrink-0">FEB 26</span><span class="text-slate-300">Research paper presented</span></div>
+        <div class="flex gap-2"><span class="text-hud-cyan font-mono w-14 shrink-0">JUN 26</span><span class="text-slate-300">Research paper published</span></div>
+        <div class="flex gap-2"><span class="text-hud-green font-mono w-14 shrink-0">JUL 26</span><span class="text-slate-300">Execution phase — building final system</span></div>
+        <div class="flex gap-2 border-t border-hud-line pt-1 mt-1"><span class="text-hud-red font-mono w-14 shrink-0">16 JUL</span><span class="text-hud-red font-semibold">Final submission — mission deployment</span></div>
+      </div>
+    </div>
+
+    <!-- mission terminal -->
+    <div class="panel rounded-md p-2.5 flex flex-col min-h-0">
+      <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+      <div class="flex items-center justify-between mb-1">
+        <div class="text-[10px] eyebrow text-slate-400">MISSION TERMINAL</div>
+        <div class="flex gap-1"><span class="h-2 w-2 rounded-full bg-hud-red/60"></span><span class="h-2 w-2 rounded-full bg-hud-amber/60"></span><span class="h-2 w-2 rounded-full bg-hud-green/60"></span></div>
+      </div>
+      <div id="terminal" class="flex-1 overflow-y-auto font-mono text-[10px] text-hud-green leading-snug"></div>
     </div>
   </div>
 
-  <!-- HERO -->
-  <section class="relative py-20">
-    <div class="relative mx-auto max-w-7xl px-6">
-      <div class="grid gap-14 lg:grid-cols-[1.05fr_0.95fr] items-center">
-
-        <div class="space-y-8">
-          <span class="dsr-eyebrow inline-flex items-center gap-2 border border-[var(--dsr-border)] rounded-full px-4 py-1.5">
-            <span class="dsr-status-dot"></span> Autonomous Road Monitoring System
-          </span>
-
-          <h1 class="dsr-heading text-4xl sm:text-5xl font-black leading-tight">
-            DRIVE&nbsp;SAFE&nbsp;ROVER
-            <span class="block mt-2 text-lg sm:text-xl font-semibold text-[var(--dsr-cyan-soft)] tracking-wide">
-              Road Hazard Detection & Verification Vehicle
-            </span>
-          </h1>
-
-          <p class="max-w-xl text-base leading-8 text-[var(--dsr-text-dim)] font-medium">
-            A sensor-equipped rover and AI-driven monitoring platform that detects potholes and waterlogging
-            in real time — turning raw road-condition data into instant alerts before hazards become accidents.
-          </p>
-
-          <div class="flex flex-wrap gap-4">
-            <a href="/dashboard" class="dsr-btn-primary inline-flex items-center justify-center px-7 py-3 text-sm font-semibold text-white">
-              ▶ VIEW DASHBOARD
-            </a>
-            <a href="/about" class="dsr-btn-ghost inline-flex items-center justify-center px-7 py-3 text-sm font-semibold text-[var(--dsr-cyan-soft)]">
-              MISSION BRIEFING
-            </a>
-          </div>
-
-          <div class="grid grid-cols-3 gap-4 pt-4 max-w-md">
-            <div>
-              <p class="dsr-heading text-2xl text-[var(--dsr-cyan)]">100%</p>
-              <p class="dsr-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">System Integrity</p>
-            </div>
-            <div>
-              <p class="dsr-heading text-2xl text-[var(--dsr-green)]">DSR-2026</p>
-              <p class="dsr-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">Mission Code</p>
-            </div>
-            <div>
-              <p class="dsr-heading text-2xl text-[var(--dsr-amber)]">B.TECH</p>
-              <p class="dsr-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">Final Year Project</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- ROVER TARGETING FRAME -->
-        <div class="relative">
-          <div class="dsr-panel p-6">
-            <div class="dsr-target-frame relative overflow-hidden rounded-sm" style="aspect-ratio: 4/3;">
-              <div class="dsr-scanline"></div>
-              <!-- Replace /images/rover-hero.png with your actual rover photo -->
-              <img
-                src="/images/rover-hero.png"
-                alt="Drive Safe Rover"
-                class="w-full h-full object-cover"
-                onerror="this.style.display='none'; this.parentElement.querySelector('.dsr-fallback').style.display='flex';"
-              />
-              <div class="dsr-fallback hidden absolute inset-0 flex-col items-center justify-center gap-3 text-center px-6"
-                   style="background: radial-gradient(circle at center, rgba(34,211,238,0.08), transparent 70%);">
-                <svg class="dsr-radar" width="80" height="80" viewBox="0 0 80 80" fill="none">
-                  <circle cx="40" cy="40" r="38" stroke="var(--dsr-cyan)" stroke-opacity="0.25" stroke-width="1"/>
-                  <circle cx="40" cy="40" r="26" stroke="var(--dsr-cyan)" stroke-opacity="0.25" stroke-width="1"/>
-                  <circle cx="40" cy="40" r="14" stroke="var(--dsr-cyan)" stroke-opacity="0.25" stroke-width="1"/>
-                  <path d="M40 40 L40 4 A36 36 0 0 1 72 30 Z" fill="var(--dsr-cyan)" fill-opacity="0.18"/>
-                </svg>
-                <p class="dsr-mono text-xs uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">
-                  Rover Feed Offline
-                </p>
-                <p class="dsr-mono text-[0.65rem] text-[var(--dsr-text-dim)] max-w-[220px]">
-                  Add your rover photo at <span class="text-[var(--dsr-cyan-soft)]">/public/images/rover-hero.png</span>
-                </p>
-              </div>
-
-              <div class="absolute bottom-3 left-3 dsr-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--dsr-cyan-soft)] bg-[rgba(5,10,19,0.6)] px-2 py-1 rounded">
-                GPS LOCK · 22.5726° N, 88.3639° E
-              </div>
-            </div>
-          </div>
-
-          <div class="dsr-panel mt-4 p-4 flex items-center justify-between">
-            <div>
-              <p class="dsr-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">Mission Status</p>
-              <p class="dsr-heading text-lg text-[var(--dsr-amber)] mt-1">In Development</p>
-            </div>
-            <div class="dsr-progress-track w-32">
-              <div class="dsr-progress-fill" style="width: 32%"></div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- METRICS / PROBLEM STATEMENT -->
-  <section class="relative py-20 border-t border-[var(--dsr-border)]">
-    <div class="mx-auto max-w-7xl px-6">
-      <div class="text-center max-w-2xl mx-auto space-y-4 mb-14">
-        <p class="dsr-eyebrow">Threat Assessment</p>
-        <h2 class="dsr-heading text-3xl sm:text-4xl">The road doesn't warn you. This system does.</h2>
-        <p class="text-[var(--dsr-text-dim)] font-medium leading-7">
-          Every monsoon season, undetected hazards cost lives, vehicles, and civic budgets. Drive Safe Rover
-          closes that gap with continuous, automated monitoring.
-        </p>
-      </div>
-
-      <div class="grid gap-6 lg:grid-cols-3">
-        <div class="dsr-panel p-8">
-          <p class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-red)]">Pothole Accidents</p>
-          <h3 class="dsr-heading text-2xl mt-4">3,000+ deaths / year</h3>
-          <p class="mt-3 text-[var(--dsr-text-dim)] font-medium">Proactive detection helps cities flag hazards before they cause harm.</p>
-        </div>
-        <div class="dsr-panel p-8">
-          <p class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-cyan)]">Urban Waterlogging</p>
-          <h3 class="dsr-heading text-2xl mt-4">Severe flooding in key metros</h3>
-          <p class="mt-3 text-[var(--dsr-text-dim)] font-medium">Traffic paralysis and vehicle damage drop with early zone identification.</p>
-        </div>
-        <div class="dsr-panel p-8">
-          <p class="dsr-mono text-xs uppercase tracking-[0.24em] text-[var(--dsr-green)]">Economic Loss</p>
-          <h3 class="dsr-heading text-2xl mt-4">Crores saved annually</h3>
-          <p class="mt-3 text-[var(--dsr-text-dim)] font-medium">Faster repairs cut fuel waste, damage claims, and emergency response cost.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ENGINEERING DIVISIONS -->
-  <section class="relative py-20 border-t border-[var(--dsr-border)] bg-[rgba(5,10,19,0.5)]">
-    <div class="mx-auto max-w-7xl px-6">
-      <p class="dsr-eyebrow text-center mb-3">Operational Command</p>
-      <h2 class="dsr-heading text-3xl sm:text-4xl text-center mb-14">How the mission runs</h2>
-
-      <div class="grid gap-6 lg:grid-cols-4">
-        <div class="dsr-panel p-7">
-          <div class="inline-flex h-12 w-12 items-center justify-center border border-[var(--dsr-border)] text-[var(--dsr-cyan)] dsr-mono text-lg">01</div>
-          <h3 class="dsr-heading text-lg mt-5">Robot Detection</h3>
-          <p class="mt-3 text-sm text-[var(--dsr-text-dim)] font-medium">Sensor-equipped rover scans road surface and water depth in real time.</p>
-        </div>
-        <div class="dsr-panel p-7">
-          <div class="inline-flex h-12 w-12 items-center justify-center border border-[var(--dsr-border)] text-[var(--dsr-cyan)] dsr-mono text-lg">02</div>
-          <h3 class="dsr-heading text-lg mt-5">Data Transmission</h3>
-          <p class="mt-3 text-sm text-[var(--dsr-text-dim)] font-medium">Road metrics stream securely to the live monitoring dashboard.</p>
-        </div>
-        <div class="dsr-panel p-7">
-          <div class="inline-flex h-12 w-12 items-center justify-center border border-[var(--dsr-border)] text-[var(--dsr-cyan)] dsr-mono text-lg">03</div>
-          <h3 class="dsr-heading text-lg mt-5">Smart Analysis</h3>
-          <p class="mt-3 text-sm text-[var(--dsr-text-dim)] font-medium">AI scores hazard severity and recommends priority repairs.</p>
-        </div>
-        <div class="dsr-panel p-7">
-          <div class="inline-flex h-12 w-12 items-center justify-center border border-[var(--dsr-border)] text-[var(--dsr-cyan)] dsr-mono text-lg">04</div>
-          <h3 class="dsr-heading text-lg mt-5">Live Dashboard</h3>
-          <p class="mt-3 text-sm text-[var(--dsr-text-dim)] font-medium">City teams view condition maps, alerts, and priority zones at a glance.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TERMINAL / IMPACT -->
-  <section class="relative py-20 border-t border-[var(--dsr-border)]">
-    <div class="mx-auto max-w-7xl px-6">
-      <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] items-start">
-
-        <div class="space-y-6">
-          <p class="dsr-eyebrow">Why This Project</p>
-          <h2 class="dsr-heading text-3xl sm:text-4xl leading-tight">Built to keep roads readable, and communities moving.</h2>
-          <p class="text-[var(--dsr-text-dim)] font-medium leading-7">
-            A command-center interface makes complex monitoring easier to act on — alerting authorities
-            before small defects become major incidents.
-          </p>
-          <ul class="space-y-4">
-            <li class="flex items-start gap-3">
-              <span class="mt-0.5 dsr-mono text-[var(--dsr-green)]">▸</span>
-              <span class="text-[var(--dsr-text)] font-medium">Prevents accidents during monsoon seasons</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="mt-0.5 dsr-mono text-[var(--dsr-green)]">▸</span>
-              <span class="text-[var(--dsr-text)] font-medium">Helps municipalities prioritize repairs</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="mt-0.5 dsr-mono text-[var(--dsr-green)]">▸</span>
-              <span class="text-[var(--dsr-text)] font-medium">Saves lives, fuel, and emergency response time</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="mt-0.5 dsr-mono text-[var(--dsr-green)]">▸</span>
-              <span class="text-[var(--dsr-text)] font-medium">Supports Smart City & Digital India goals</span>
-            </li>
-          </ul>
-        </div>
-
-        <!-- MISSION TERMINAL -->
-        <div class="dsr-panel p-0 overflow-hidden">
-          <div class="flex items-center justify-between px-5 py-3 border-b border-[var(--dsr-border)] bg-[rgba(5,10,19,0.6)]">
-            <span class="dsr-mono text-xs uppercase tracking-[0.2em] text-[var(--dsr-text-dim)]">Mission Terminal</span>
-            <div class="flex gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-[var(--dsr-red)] opacity-60"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-[var(--dsr-amber)] opacity-60"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-[var(--dsr-green)] opacity-60"></span>
-            </div>
-          </div>
-          <div class="dsr-mono text-sm leading-7 px-5 py-6 text-[var(--dsr-cyan-soft)]">
-            <p>&gt; initializing drive safe rover monitoring system...</p>
-            <p>&gt; loading mission parameters...</p>
-            <p>&gt; checking subsystems...</p>
-            <p class="pl-4 text-[var(--dsr-text-dim)]">[ mechanical system ]......... <span class="text-[var(--dsr-green)]">ready</span></p>
-            <p class="pl-4 text-[var(--dsr-text-dim)]">[ iot &amp; embedded system ].... <span class="text-[var(--dsr-green)]">ready</span></p>
-            <p class="pl-4 text-[var(--dsr-text-dim)]">[ software system ]........... <span class="text-[var(--dsr-green)]">ready</span></p>
-            <p class="pl-4 text-[var(--dsr-text-dim)]">[ ai classification model ].. <span class="text-[var(--dsr-amber)]">calibrating</span></p>
-            <p class="mt-3">&gt; status: <span class="text-[var(--dsr-amber)]">in development</span></p>
-            <p>&gt; awaiting full deployment<span class="dsr-cursor">_</span></p>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA -->
-  <section class="relative py-20 border-t border-[var(--dsr-border)] text-center">
-    <div class="dsr-glow-orb" style="top:0; left:50%; transform:translateX(-50%); width:500px; height:260px; background:#0ea5e9; opacity:0.18;"></div>
-    <div class="relative mx-auto max-w-2xl px-6 space-y-5">
-      <p class="dsr-eyebrow">Join the Mission</p>
-      <h2 class="dsr-heading text-3xl sm:text-4xl">Building safer roads for India 🇮🇳</h2>
-      <p class="text-[var(--dsr-text-dim)] font-medium leading-7">
-        Follow the build, explore the live dashboard, or reach out to collaborate on the project.
-      </p>
-      <a href="/contact" class="dsr-btn-primary inline-flex items-center justify-center px-8 py-3 text-sm font-semibold text-white mt-2">
-        ▶ GET INVOLVED
-      </a>
-    </div>
-  </section>
-
+  <!-- ============ FOOTER ============ -->
+  <footer class="panel rounded-md px-4 py-1.5 flex items-center justify-between text-[10px] eyebrow">
+    <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+    <span class="text-hud-green">🔒 SECURITY LEVEL — INTERNAL USE ONLY</span>
+    <span class="text-slate-400 hidden md:block">DRIVE SAFE ROVER TACTICAL ENGINEERING COMMAND CENTER · FOR INTERNAL ENGINEERING &amp; ACADEMIC PURPOSE ONLY</span>
+    <span class="text-hud-cyan">🛡 CLEARANCE LEVEL: BLUE</span>
+  </footer>
 </div>
 
 <script>
-  (function () {
-    var el = document.getElementById('dsr-clock');
-    if (!el) return;
-    function pad(n) { return n.toString().padStart(2, '0'); }
-    function tick() {
-      var d = new Date();
-      var day = pad(d.getDate());
-      var months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-      var dateStr = day + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
-      var timeStr = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-      el.textContent = dateStr + '  •  ' + timeStr;
-    }
-    tick();
-    setInterval(tick, 1000);
-  })();
-</script>
+  // Live clock
+  function pad(n){ return n.toString().padStart(2,'0'); }
+  function updateClock(){
+    const now = new Date();
+    const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    document.getElementById('clockDate').textContent = `${pad(now.getDate())} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    document.getElementById('clockTime').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  }
+  updateClock(); setInterval(updateClock, 1000);
 
-<%- include('partials/footer') %>
+  // Mission countdown to 16 July 2026 23:59 IST
+  const deadline = new Date('2026-07-16T23:59:00+05:30').getTime();
+  function updateCountdown(){
+    const diff = deadline - Date.now();
+    const el = document.getElementById('countdown');
+    if (diff <= 0) { el.textContent = 'DEADLINE REACHED'; return; }
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor(diff%86400000/3600000);
+    const m = Math.floor(diff%3600000/60000);
+    const s = Math.floor(diff%60000/1000);
+    el.textContent = `${pad(d)} : ${pad(h)} : ${pad(m)} : ${pad(s)}`;
+  }
+  updateCountdown(); setInterval(updateCountdown, 1000);
+
+  // Terminal boot log
+  const lines = [
+    '> INITIALIZING DRIVE SAFE ROVER COMMAND SYSTEM...',
+    '> LOADING MISSION PARAMETERS...',
+    '> CHECKING SUBSYSTEMS...',
+    '  [ MECHANICAL SYSTEM ] ............... PENDING',
+    '  [ IOT & EMBEDDED SYSTEM ] ............ PENDING',
+    '  [ SOFTWARE SYSTEM ] .................. PENDING',
+    '  [ COMMUNICATION LINK ] ............... PENDING',
+    '  [ POWER SYSTEM ] ..................... PENDING',
+    '> MISSION STATUS: NOT DEPLOYED',
+    '> TIME REMAINING: 05 DAYS',
+    '> ALL SYSTEMS NOMINAL',
+    '> AWAITING EXECUTION...'
+  ];
+  const term = document.getElementById('terminal');
+  let li = 0;
+  function typeLine(){
+    if (li >= lines.length){
+      const caret = document.createElement('div');
+      caret.innerHTML = '<span class="caret">▍</span>';
+      term.appendChild(caret);
+      term.scrollTop = term.scrollHeight;
+      return;
+    }
+    const div = document.createElement('div');
+    term.appendChild(div);
+    const text = lines[li];
+    let ci = 0;
+    const iv = setInterval(() => {
+      div.textContent = text.slice(0, ci+1);
+      ci++;
+      term.scrollTop = term.scrollHeight;
+      if (ci >= text.length){ clearInterval(iv); li++; setTimeout(typeLine, 120); }
+    }, 12);
+  }
+  typeLine();
+</script>
+</body>
+</html>
