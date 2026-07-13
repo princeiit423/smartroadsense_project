@@ -5,37 +5,100 @@
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title><%= typeof title !== 'undefined' ? title : 'SmartRoadSense' %></title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
+    /* --- fix: kills the left/right blank-space bug from default UA margins --- */
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    :root {
+      --cyan: #00f0ff;
+      --violet: #7c3aed;
+      --grid: rgba(0, 240, 255, 0.06);
+    }
+
+    body {
+      font-family: 'Share Tech Mono', monospace;
+      background-color: #05070d;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+        radial-gradient(circle at 20% 0%, rgba(124,58,237,0.18), transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(0,240,255,0.12), transparent 40%);
+      background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+      color: #d7e6ff;
+      min-height: 100vh;
+    }
+
+    .font-display { font-family: 'Orbitron', sans-serif; }
+
     @keyframes float {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-12px); }
     }
-    .animate-float {
-      animation: float 7s ease-in-out infinite;
+    .animate-float { animation: float 7s ease-in-out infinite; }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 8px rgba(0,240,255,0.5), 0 0 18px rgba(0,240,255,0.15); }
+      50% { box-shadow: 0 0 16px rgba(0,240,255,0.8), 0 0 34px rgba(0,240,255,0.3); }
     }
+    .glow-badge { animation: pulse-glow 3s ease-in-out infinite; }
+
+    @keyframes scan {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+    .scanline {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    }
+    .scanline::after {
+      content: '';
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      animation: scan 6s linear infinite;
+      opacity: 0.6;
+    }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: '';
+      position: absolute; left: 12px; right: 12px; bottom: 4px; height: 1px;
+      background: var(--cyan);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s ease;
+    }
+    .nav-link:hover::after { transform: scaleX(1); }
   </style>
 </head>
-<body class="bg-gradient-to-br from-blue-100 via-slate-100 to-white min-h-screen text-slate-900">
-<header class="sticky top-0 z-50 border-b border-white/70 bg-white/60 backdrop-blur-xl shadow-sm">
+<body class="min-h-screen text-slate-100">
+<header class="sticky top-0 z-50 border-b border-cyan-400/20 bg-[#05070d]/70 backdrop-blur-xl relative">
+  <div class="scanline"></div>
   <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 px-6 py-4">
-    <a href="/" class="flex items-center gap-3 text-2xl font-semibold tracking-tight text-slate-900">
-      <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-500/20">S</span>
-      SmartRoadSense
+    <a href="/" class="flex items-center gap-3 text-2xl font-display font-bold tracking-tight text-white">
+      <span class="glow-badge inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-violet-600 text-[#05070d] font-display font-extrabold">S</span>
+      <span class="bg-gradient-to-r from-cyan-300 to-violet-400 bg-clip-text text-transparent">SmartRoadSense</span>
     </a>
-    <nav class="flex flex-wrap items-center gap-3 text-sm font-medium text-slate-700">
-      <a href="/" class="rounded-full px-4 py-2 transition hover:bg-blue-100 hover:text-blue-800">Home</a>
-      <a href="/dashboard" class="rounded-full px-4 py-2 transition hover:bg-blue-100 hover:text-blue-800">Dashboard</a>
-      <a href="/signup" class="rounded-full px-4 py-2 transition hover:bg-blue-100 hover:text-blue-800">Sign Up</a>
+    <nav class="flex flex-wrap items-center gap-2 text-sm font-medium tracking-wide uppercase text-slate-300">
+      <a href="/" class="nav-link rounded-md px-4 py-2 transition hover:text-cyan-300">Home</a>
+      <a href="/dashboard" class="nav-link rounded-md px-4 py-2 transition hover:text-cyan-300">Dashboard</a>
+      <a href="/signup" class="nav-link rounded-md px-4 py-2 transition hover:text-cyan-300">Sign Up</a>
       <% if (!currentUser) { %>
-        <a href="/login" class="rounded-full px-4 py-2 border border-blue-200 bg-white text-blue-700 transition hover:bg-blue-50">Login</a>
+        <a href="/login" class="rounded-md px-4 py-2 border border-cyan-400/40 text-cyan-300 bg-cyan-400/5 transition hover:bg-cyan-400/15 hover:shadow-[0_0_12px_rgba(0,240,255,0.35)]">Login</a>
       <% } else { %>
-        <a href="/profile" class="rounded-full px-4 py-2 transition hover:bg-blue-100 hover:text-blue-800">Profile</a>
+        <a href="/profile" class="nav-link rounded-md px-4 py-2 transition hover:text-cyan-300">Profile</a>
         <% if (currentUser.role==='admin') { %>
-          <a href="/admin" class="rounded-full px-4 py-2 transition hover:bg-blue-100 hover:text-blue-800">Admin</a>
+          <a href="/admin" class="nav-link rounded-md px-4 py-2 transition hover:text-cyan-300">Admin</a>
         <% } %>
-        <a href="/logout" class="rounded-full px-4 py-2 border border-blue-200 bg-white text-blue-700 transition hover:bg-blue-50">Logout</a>
+        <a href="/logout" class="rounded-md px-4 py-2 border border-violet-400/40 text-violet-300 bg-violet-400/5 transition hover:bg-violet-400/15 hover:shadow-[0_0_12px_rgba(124,58,237,0.35)]">Logout</a>
       <% } %>
     </nav>
   </div>
 </header>
-<main class="p-6 max-w-7xl mx-auto">
+<main class="p-6 max-w-7xl mx-auto w-full">
