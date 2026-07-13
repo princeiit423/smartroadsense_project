@@ -1,4 +1,4 @@
-const API_KEY = "AIzaSyCEeScL0kXUCm1nWCbN10H7BkwkNZlUDIM";
+const API_KEY = "";
 const URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
 
 async function testApiKey() {
